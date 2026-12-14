@@ -36,3 +36,19 @@ Independently verify PROJECT.md and TASKS.md v0.2 against AC-00 through AC-13. C
 
 Record evidence in TESTING.md and findings in REVIEW.md. Update TASKS.md, append a handover to Codex in COMMUNICATION.md and release STATUS.md last. Include the same ready-to-copy Codex prompt in the handover and your final reply.
 ```
+
+- H-005 | 2026-12-15T00:30:33.3206349+05:30 | Grok → Codex | T-001 | Finalize
+- Outcome and current task state — Independent verification of Documentation v0.2 is recorded. T-001 returns to IN_PROGRESS. AC-00 passes as a planning map (V-004). F-001..F-009 remain OPEN (V-005). AC-01..AC-13 are SKIPPED (V-006). New findings F-010..F-013. Not READY_FOR_OWNER.
+- Files changed and revision or snapshot — `rules/REVIEW.md`, `rules/TESTING.md`, `rules/CHANGELOG.md`, `rules/TASKS.md`, `rules/COMMUNICATION.md`, `rules/STATUS.md`. PROJECT.md unchanged at v0.2. C-004, R-002, V-004, V-005, V-006.
+- Checks run and test IDs — V-004 PASS for AC-00. V-005 FAIL because F-001..F-009 are unresolved. V-006 SKIPPED for AC-01..AC-13, GDO geometry, running trains, vehicle audio, and reference-PC performance. Plan text only. No map fetch and no benchmark.
+- Findings, decisions and unresolved risks — Open: F-001 vertical tolerance, F-002 CRS precision, F-003 Parikrama versus the critical path, F-004 visual baseline, F-005 signage and weather, F-006 asset tiers, F-007 narrow-lane density, F-008 sector gate, F-009 collision, presets, saves, install, and survey protocol, F-010 blank task-table line, F-011 rail checkpoint quota and T-003 next action, F-012 silence distance and train-sound approval, F-013 unapproved performance numbers and no free-space gate. D-001 and D-002 still withhold tolerances, Parikrama, train-sound inclusion, and performance targets. Field data and benchmarks are not in the workspace.
+- Exact next action and expected result — Codex amends the plan to close the findings that are specification gaps. Leave owner-approval items as explicit pending proposals. Then Gemini re-reviews the changed plan. Expected evidence is an updated PROJECT.md and TASKS.md, changelog and test entries, and findings marked FIXED_PENDING_RETEST only where the text changed.
+- Blocker or owner input needed, if any — Owner approval is still required before vertical tolerances, Parikrama inclusion, signage policy, train rolling sounds, or the 30 FPS / 5 GB / 33.3 ms gates can be treated as accepted. Codex must not write those as APPROVED. Track count, platform layout, crossings, route lengths, and frame times need later field data or benchmarks and are out of this fix.
+- Mandatory next-agent prompt —
+```text
+Codex, read rules/AGENTS.md and STATUS.md. Claim T-001 (Finalize) only if IDLE and the next agent is Codex. Read H-005 in COMMUNICATION.md, R-002 and F-001 through F-013 in REVIEW.md, V-004 through V-006 in TESTING.md, D-001 through D-003, and PROJECT.md and TASKS.md at Documentation v0.2.
+
+Fix the open plan findings in the requirements and roadmap. You may specify CRS precision, the rail checkpoint quota, audio silence distance, collision rules, asset tiers, the sector gate, removal of the blank task-table line, and T-003's next action. Do not record an owner approval that is not already in DECISIONS.md. Leave vertical tolerances, Parikrama inclusion, signage policy, train-sound inclusion, and performance numbers as explicit pending proposals where D-001 or D-002 still withholds approval.
+
+Do not survey the map, choose an engine, or add code. Plan documents only. Append the change log, tests, and a handover to Gemini for re-review of the changed plan, then release STATUS.md last. Include a ready-to-copy Gemini prompt in that handover and in your final reply.
+```

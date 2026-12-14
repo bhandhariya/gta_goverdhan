@@ -5,7 +5,7 @@ One row per task. Keep IDs stable, starting at T-001. Link each task to [project
 | ID | Outcome | Criteria | Dependencies | Assignee | State | Evidence / findings | Next action |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 
-| T-001 | Write requirements and roadmap | AC-00 | — | Grok | VERIFYING | C-001, V-001, C-002, V-002, R-001 (F-001..F-009) | Independently verify v0.2 including railway, audio and PC targets for T-001 / AC-00 and review F-001..F-009, then hand to Codex |
+| T-001 | Write requirements and roadmap | AC-00 | — | Codex | IN_PROGRESS | C-001, V-001, C-002, V-002, V-003, R-001, V-004, V-005, V-006, R-002 (F-001..F-009 open; F-010..F-013) | Resolve open plan findings on v0.2 without inventing owner approvals, then hand to Gemini for re-review |
 | T-002 | Include GDO, station road and both rail exits. Define town polygon, pilot endpoints, circuit variants and exits | AC-01 | T-001 | Codex | PENDING | — | Present dated overlay and scope choices to owner |
 | T-003 | Inventory railway geometry, station photos and crossings in evidence and rights register | AC-01, AC-04, AC-11 | T-002 | Codex | PENDING | — | Inventory roads and facades, reserve independent checkpoints, list missing photos |
 | T-004 | Select engine for i5-8400 and RTX 3050 6 GB | AC-09, AC-10 | T-002 | Codex | PENDING | — | Compare terrain streaming, tools, licensing and hardware. Record owner decision before setup |

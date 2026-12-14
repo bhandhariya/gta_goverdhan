@@ -7,10 +7,10 @@ This is a manual coordination record. Keep one current block. History belongs in
 - State — IDLE
 - Active agent — None
 - Task — T-001
-- Stage — Verify
-- Next agent — Grok
-- Last updated — 2026-12-15T00:25:19.3285756+05:30
-- Blocker or recovery note — None
+- Stage — Finalize
+- Next agent — Codex
+- Last updated — 2026-12-15T00:30:48.3437989+05:30
+- Blocker or recovery note — None. Owner approval is still required before vertical tolerances, Parikrama, signage policy, train sounds, or performance numbers can be accepted. Field data and benchmarks are not part of this fix.
 
 ## Claim and release
 

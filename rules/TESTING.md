@@ -4,10 +4,10 @@ Use checks appropriate to the project. A manual walkthrough is suitable for obse
 
 ## Reproduction guide
 
-- Required environment and setup —
-- Standard commands or manual procedure —
-- Safe test data and cleanup —
-- Evidence directory or artifact location —
+- Required environment and setup — Windows PowerShell. Read `rules/PROJECT.md`, `rules/TASKS.md`, `rules/DECISIONS.md`, `rules/REVIEW.md`, `rules/CHANGELOG.md`, and `rules/COMMUNICATION.md`. No engine, map editor, or reference-PC profiler is required for the planning audit.
+- Standard commands or manual procedure — Count AC rows and task rows. Check that each AC-00..AC-13 appears on at least one task, that task IDs are unique, and that every dependency refers to an earlier task. Re-read F-001..F-013 against the current plan text. Do not fetch map links and treat them as a survey.
+- Safe test data and cleanup — Documents only. Do not import OSM, photos, or install an engine during this audit.
+- Evidence directory or artifact location — No `evidence/` directory yet. Planning results live in this file. Geographic and benchmark artifacts belong under `evidence/` once collection starts.
 
 ## Run template
 
@@ -26,3 +26,27 @@ Append every run separately, including failures. Retest fixes on the updated ver
 - V-001 | 2026-12-15T00:15:50.6283170+05:30 | Codex | T-001 | AC-00 | v0.1 | PASS — PowerShell parsed both tables, compared criterion IDs, checked earlier dependencies, unique rows, assignees, next actions and local links. Expected and observed 16 tasks and 11 criteria. Document checks only. No geographic or gameplay tests.
 - V-002 | 2026-12-15T00:23:31.5252393+05:30 | Codex | T-001 v0.2 | AC-00 | PASS — Checked 16 roadmap rows and AC-00 through AC-13 in both documents. No prior ambient requirement or device identifiers in brief. No runtime or field tests.
 - V-003 | 2026-12-15T00:25:19.3285756+05:30 | Codex | PASS — Verified prompt requirement in both AGENTS.md and COMMUNICATION.md.
+
+- V-004 | 2026-12-15T00:29:35.5604251+05:30 | Grok | T-001 | AC-00
+- Tested revision or snapshot and environment — Documentation v0.2. Workspace contains only `rules/` with the nine coordination files. PowerShell 5.1 on Windows. No game build.
+- Command or numbered steps, inputs and prerequisites — Parsed PROJECT.md acceptance rows and TASKS.md pipe rows. Compared IDs, assignees, states, and dependencies. Read the T-001 dependency cell directly. It is an em dash, meaning no dependency. The console parse had misread that character.
+- Expected result — AC-00: every criterion maps to an ordered task with an assignee, a dependency that is absent or earlier, and a next action.
+- Actual result, exit code if applicable and sanitized evidence — Exit 0. 14 criteria, AC-00 through AC-13. 16 unique tasks, T-001 through T-016. Coverage: AC-00 T-001; AC-01 T-002, T-003, T-011, T-016; AC-02 T-005, T-006, T-011, T-012, T-015, T-016; AC-03 T-006, T-011, T-012, T-016; AC-04 T-003, T-009, T-011, T-012, T-015, T-016; AC-05 T-007, T-008, T-016; AC-06 T-010, T-012, T-016; AC-07 T-013, T-016; AC-08 T-014, T-016; AC-09 T-004, T-015, T-016; AC-10 T-004, T-016; AC-11 T-003, T-011, T-016; AC-12 T-013, T-016; AC-13 T-013, T-016. Dependencies T-002→T-001, T-003→T-002, T-004→T-002, T-005→T-003 and T-004, then each later task on the previous one. No forward dependencies and no duplicates. T-016 correctly omits AC-00. A blank line at TASKS.md line 7 splits the rendered table (F-010). T-012 on the critical path still carries proposed Parikrama work (F-003).
+- Result — PASS
+- Related finding, limitation or reason a check could not run — Planning map only. F-010 is low and does not remove the rows. Passing AC-00 does not close F-001..F-009 or F-011..F-013.
+
+- V-005 | 2026-12-15T00:29:35.5604251+05:30 | Grok | T-001 | AC-00
+- Tested revision or snapshot and environment — Documentation v0.2 against R-001 findings F-001..F-009. Same workspace as V-004. Gemini reviewed v0.1 only. This retest used the v0.2 text.
+- Command or numbered steps, inputs and prerequisites — For each finding, searched PROJECT.md, TASKS.md, and DECISIONS.md for the suggested correction. Counted keyword hits: vertical 0, DEM 0, EPSG 0, double-precision 0, anonym 0, weather 0, tier 0. Elevation occurs twice, as "elevation references" and "elevation datum".
+- Expected result — Each v0.1 finding is either fixed in v0.2 or still open with the gap identifiable in the current text.
+- Actual result, exit code if applicable and sanitized evidence — All nine remain OPEN. F-001: no vertical tolerance or elevation source. F-002: CRS and origin are named, precision and origin shift are not. F-003: Parikrama is still proposed, is not in D-002, and T-013 depends on T-012. No survey protocol. F-004: performance budget added, visual baseline absent. F-005: signage policy and weather absent. F-006: no asset tiers. F-007: no narrow-lane yield or density cap. F-008: no numbered sector gate. F-009: audio scope is now written. Collision rules, presets, save schema, install behavior, and the survey protocol are not. D-001 still says tolerances and feature proposals await review.
+- Result — FAIL
+- Related finding, limitation or reason a check could not run — R-002. The fail is "findings are not resolved", not a failed file parse. No field measurement was used.
+
+- V-006 | 2026-12-15T00:29:35.5604251+05:30 | Grok | T-001 | AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07, AC-08, AC-09, AC-10, AC-11, AC-12, AC-13
+- Tested revision or snapshot and environment — Documentation v0.2 plan text only. No `evidence/` directory, map file, photo set, GPS track, engine project, audio bank, or frame-time log.
+- Command or numbered steps, inputs and prerequisites — Read the GDO, train, audio, and reference-PC sections against AC-11, AC-12, AC-13, and AC-09, then against T-002, T-003, T-004, T-011, T-013, and T-015. Did not open the station or corridor links. Compared 33.3 ms with 1000/30.
+- Expected result — The plan states how each later criterion will be tested, and this run does not claim those criteria pass.
+- Actual result, exit code if applicable and sanitized evidence — The plan requires GDO, the station approach, and tracks to both map exits inside the polygon. It forbids inferring track count or platform assignment from a pin, uses one metric alignment for rails, trains, and the map, and defers boarding, train driving, and live timetables. Trains must arrive, stop, and depart, follow curves coach by coach, and stay continuous across sectors. Level crossings hold road traffic. Bridges and underpasses stay open. Vehicle audio covers road vehicles and trains: engines, tyres, brakes, horns, and rolling sounds, with attenuation and one slider. Listed non-vehicle sounds stay silent. The reference PC is Windows x64, i5-8400, 32 GB RAM, RTX 3050 6 GB, 466 GB NVMe, 1080p Medium, ray tracing off, 5 GB graphics-memory target, p95 frame time ≤33.3 ms. That millisecond figure matches a 30 FPS frame on paper. D-002 approves the station, tracks, running trains, vehicle-only audio, and the PC as the baseline. It does not approve train-sound inclusion or the performance numbers. No checkpoint coordinates, route lengths, facade comparisons, playtests, install runs, or profiles were available.
+- Result — SKIPPED
+- Related finding, limitation or reason a check could not run — F-011, F-012, F-013. AC-01 needs an approved polygon, reference date, rights register, and gap list. AC-02 and AC-11 need independent field checkpoints, including rail. AC-03 and AC-04 need a surveyed network, photos, and owner visual confirmation. AC-05, AC-06, AC-07, AC-08, AC-10, and AC-12 need a playable build. AC-09 needs repeated benchmarks on the reference PC. AC-13 needs an audio build and an owner decision on train sounds. None of that evidence is in the workspace.
