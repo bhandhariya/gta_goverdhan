@@ -57,3 +57,4 @@ Record reversals as new entries. Distinguish workspace changes from releases.
 - Affected files or deliverables — `data/prepare.cjs`, `data/map.js`, `play.js`, `rules/TESTING.md`, `rules/CHANGELOG.md`, `rules/TASKS.md`, `rules/COMMUNICATION.md`, `rules/STATUS.md`
 - Compatibility, migration or rollback notes if relevant — Keeps all P-001 controls, 3 checkpoints, and ODbL attribution intact; procedural textures require no extra files or network fetches.
 - Related test, review and decision IDs — D-007, V-016, H-014
+- C-013 | 2026-12-15T01:14:28.6953287+05:30 | Codex | P-001 | play.js, view1.jpg to view3.jpg — Fixed camera clearance, sky tracking and reversed gate edge. Updated arches, water, ghats, train, station signs and avatar. V-017.

@@ -34,15 +34,23 @@ const skyMat = new T.ShaderMaterial({
       float h = normalize(vPos).y;
       vec3 col = mix(botColor, midColor, smoothstep(-0.04, 0.22, h));
       col = mix(col, topColor, smoothstep(0.18, 0.78, h));
+      vec3 dir = normalize(vPos);
+      float glow = max(0.,dot(dir,normalize(vec3(-.6,.39,-.7))));
+      col += vec3(.44,.32,.17)*pow(glow,18.) + vec3(.8,.7,.5)*pow(glow,950.);
       gl_FragColor = vec4(col, 1.0);
+      #include <colorspace_fragment>
     }`
 });
-scene.add(new T.Mesh(skyGeo, skyMat));
+const skyDome = new T.Mesh(skyGeo, skyMat);
+skyDome.frustumCulled = false;
+skyDome.renderOrder = -10;
+scene.background = new T.Color(0xdbe8ee);
+scene.add(skyDome);
 scene.fog = new T.FogExp2(0xead6b9, 0.0032);
 
-const hemi = new T.HemisphereLight(0xfff7ea, 0xc8a37b, 1.15);
+const hemi = new T.HemisphereLight(0xfff9ec, 0xf0c299, 1.65);
 scene.add(hemi);
-const sun = new T.DirectionalLight(0xffe7c2, 2.35);
+const sun = new T.DirectionalLight(0xffeedb, 2.15);
 sun.position.set(-45, 78, 52);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
@@ -159,6 +167,28 @@ const matMap = {
   foliage: new T.MeshStandardMaterial({ roughness: 0.88, metalness: 0.0 })
 };
 
+// Index solid scenery by its actual rotated footprint. Sample the whole camera
+// boom with clearance for the near plane, including projecting shop awnings.
+const cells = new Map();
+const cellKey = (i,j) => i * 65536 + j;
+function indexSolid(x,y,z,w,h,d,r) {
+  const reach = hypot(w,d)/2 + .6;
+  const item = {x,z, low:y-h/2, high:y+h/2, c:cos(r), s:sin(r), w:w/2, d:d/2};
+  for(let i=floor((x-reach)/8); i<=floor((x+reach)/8); i++)
+    for(let j=floor((z-reach)/8); j<=floor((z+reach)/8); j++){
+      const k=cellKey(i,j);
+      if(!cells.has(k)) cells.set(k,[]);
+      cells.get(k).push(item);
+    }
+}
+function solidAt(X,Y,Z,pad){
+  const list=cells.get(cellKey(floor(X/8),floor(Z/8)));
+  return list?.some(o=>{
+    if(Y<o.low-pad || Y>o.high+pad) return false;
+    const dx=X-o.x,dz=Z-o.z;
+    return abs(dx*o.c-dz*o.s)<o.w+pad && abs(dx*o.s+dz*o.c)<o.d+pad;
+  }) || false;
+}
 const batches = new Map();
 const helper = new T.Object3D();
 
@@ -176,6 +206,8 @@ function part(x, y, z, w, h, d, c, r = 0, g = cube, parent = null, matKey = 'lit
     parent.add(o);
     return o;
   }
+  if (y+h/2>.85 && y-h/2<4.2 && (g===cube || g===cyl) && w>.1 && d>.1)
+    indexSolid(x,y,z,w,h,d,r);
   helper.position.set(x, y, z);
   helper.rotation.set(0, r, 0);
   helper.scale.set(w, h, d);
@@ -209,12 +241,12 @@ function label(txt, x, y, z, w, r, bg = '#8f2e14', border = '#ffe29a', sub = '')
   ctx.strokeStyle = border;
   ctx.lineWidth = 6;
   ctx.strokeRect(5, 5, canvas.width - 10, canvas.height - 10);
-  ctx.fillStyle = '#fff8e2';
+  ctx.fillStyle = bg === '#fec542' ? '#171514' : '#fff8e2';
   ctx.font = 'bold 52px "Nirmala UI", "Segoe UI", sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(txt, 256, sub ? 62 : 69, 476);
   if (sub) {
-    ctx.fillStyle = '#ffd98a';
+    ctx.fillStyle = bg === '#fec542' ? '#171514' : '#ffd98a';
     ctx.font = 'bold 26px "Segoe UI", sans-serif';
     ctx.fillText(sub, 256, 104, 470);
   }
@@ -266,10 +298,26 @@ scene.add(ground);
 // Water bodies (Manasi Ganga & Kunds)
 const waterMat = new T.MeshStandardMaterial({
   map: texWater,
-  color: 0x3ba3af,
+  color: 0xbceef2, emissive: 0x146272, emissiveIntensity: .67,
   roughness: 0.18,
-  metalness: 0.35
+  metalness: 0.03
 });
+// Fine reflected wave bands fade with view distance to avoid shimmer.
+const waterTime = {value:0};
+waterMat.onBeforeCompile = shader => {
+  shader.uniforms.waveTime = waterTime;
+  shader.vertexShader = 'varying vec3 lakePos;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\n lakePos=(modelMatrix*vec4(position,1.)).xyz;');
+  shader.fragmentShader = 'uniform float waveTime; varying vec3 lakePos;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+    vec2 q = lakePos.xz;
+    float d = length(cameraPosition-lakePos);
+    float n = sin(q.y*4.2+sin(q.x*1.2+waveTime)+waveTime*1.2);
+    float n2 = sin(q.y*9.7+sin(q.x*2.1-waveTime)*1.8-waveTime);
+    float glint = smoothstep(1.1,1.95,n+n2);
+    outgoingLight = mix(vec3(.024,.22,.225),vec3(.31,.55,.62),smoothstep(8.,150.,d))
+      + (1.-smoothstep(28.,105.,d))*(vec3(.5,.62,.59)*glint + vec3(.018,.035,.04)*n);
+    #include <opaque_fragment>`);
+};
 for (const p of town.water) polygon(p, 0.11, 0x349eaa, -0.02, waterMat);
 for (const p of town.platforms) polygon(p, 0.28, 0xd6b490);
 
@@ -377,6 +425,22 @@ if (town.danGhati && town.danGhati.length > 3) {
     gLocal(s * 4.2, 8.2, 0, 1.7, 0.9, 1.7, 0xe88f4c, cone);
     gLocal(s * 4.2, 8.9, 0, 0.35, 0.35, 0.35, 0xf5c542, cyl, 'metal');
   }
+  // Carved arches and concentric sandstone trim.
+  for (const side of [-1,1]){
+    for(let u=7;u<=17;u+=3.2) {
+      for(let j=0;j<=14;j++){
+        const a=PI*j/14;
+        gLocal(side*u+cos(a)*.91,2.45+sin(a)*1.16,.51,.24,.26,.28,0xffdda0,leaf);
+      }
+      for(const dx of [-1,1]) gLocal(side*u+dx*.96,1.52,.52,.17,1.94,.24,0xffd7a4,cyl);
+    }
+    for(let y=1;y<5.1;y+=.6) gLocal(side*4.2,y,0,1.58,.09,1.58,0xffde9b);
+    gLocal(side*12.2,.66,.46,14.55,.44,.34,0xb45b38);
+  }
+  for(let j=0;j<=72;j++){
+    const u=j/10-3.6;
+    gLocal(u,4.68-.48*abs(sin(u*PI/2.4)),1,.15,.17,.15,j%5?0xff8909:0xfcd238,leaf);
+  }
   // Gate lintel & upper cornice
   gLocal(0, 5.6, 0, 10.4, 1.4, 1.5, 0xe3995f);
   gLocal(0, 6.5, 0, 11.0, 0.45, 1.9, 0xf7d79d);
@@ -393,7 +457,9 @@ if (town.danGhati && town.danGhati.length > 3) {
   for (let i = 0; i < dg.length - 1; i++) {
     const [x1, z1] = dg[i], [x2, z2] = dg[i + 1];
     // Skip front road-facing edge (handled by Torana gate)
-    if (hypot(x1 - fx1, z1 - fz1) < 1 && hypot(x2 - fx2, z2 - fz2) < 1) continue;
+    const forward = hypot(x1-fx1,z1-fz1)<1 && hypot(x2-fx2,z2-fz2)<1;
+    const reverse = hypot(x2-fx1,z2-fz1)<1 && hypot(x1-fx2,z1-fz2)<1;
+    if (forward || reverse) continue;
     const len = hypot(x2 - x1, z2 - z1);
     const rot = atan2(x2 - x1, z2 - z1);
     part((x1 + x2) / 2, 2.2, (z1 + z2) / 2, 0.7, 3.7, len, 0xedd1aa, rot, cube, null, 'plaster');
@@ -515,6 +581,7 @@ for (const [x, z, a, b, l, w] of roads) {
       const floors = rand() < 0.35 ? 3 : 2;
       const h = 3.6 + floors * 3.1;
       const c = colors[floor(rand() * 6)];
+      if (hypot(X+19,Z-41)<13) continue;
       shops.push([X, Z]);
 
       const local = (u, y, v, W, H, D, C, g = cube, m = 'plaster') =>
@@ -569,8 +636,20 @@ for (const x of [44, 76]) {
   for (const i of [-2, 2]) part(x + i, 3, -246, 0.5, 4, 0.5, 0xfad69c, 0, cyl, null, 'stone');
   tower(x, -246, 5, 0.9);
 }
-label('मानसी गंगा', 48, 3.1, -245, 8, 0, '#8f2e14', '#ffe29a', 'MANASI GANGA GHAT');
+label('मानसी गंगा', 53, 2.9, -246, 5.8, 0, '#8f2e14', '#ffe29a', 'MANASI GANGA GHAT');
 
+for(const side of [-1,1]){
+  const u=60+side*10;
+  for(const dx of [-1.6,1.6])for(const dz of [-1.6,1.6]){
+    part(u+dx,2.6,-252+dz,.38,4,.38,0xf7c791,0,cyl,null,'stone');
+    part(u+dx,1,-252+dz,.72,.6,.72,0xb7724c);
+  }
+  part(u,4.6,-252,4.9,.38,4.9,0xd38652);
+  part(u,4.93,-252,4.35,.32,4.35,0xffd29a);
+  part(u,5.6,-252,4.2,1.5,4.2,0xe69257,0,cone);
+  part(u,6.57,-252,.38,.67,.38,0xffbd34,0,leaf);
+}
+for(const X of [51,55])part(X,1.8,-246.15,.12,2,.12,0x653f2e);
 // Distant Giriraj ridge relief & trees
 for (let i = 0; i < 160; i++) {
   const a = rand() * PI * 2;
@@ -593,6 +672,14 @@ for (let i = -5; i <= 5; i++) {
   part(x, 4, z, 6, 0.25, 16, 0x3a7794, -0.529);
 }
 
+label('गोवर्धन', -95, 2.15, -2797, 5.8, -.53, '#fec542', '#241903', 'GOVERDHAN  •  GDO');
+for (let side of [-1,1]) part(-95+side*2.3,1.55,-2797+side*1.35,.14,3.1,.14,0x33363d);
+for(let i=-5;i<=5;i++){
+  const u=-98+i*8,v=-2796-i*13.68;
+  part(u,3.8,v,6.3,.16,.2,0xb5cbd0,-.529);
+  part(u,3.79,v,1.8,.16,1,0xffedc3,-.529);
+  part(u,3.94,v,6.2,.18,15.98,0x70a6ba,-.529);
+}
 flush();
 
 // Train, Hero & Bike
@@ -608,6 +695,13 @@ for (let i = 0; i < 6; i++) {
   box(0, 2.7, 0, 3.14, 1.25, 19, 0xd2ebec);
   box(0, 0.62, 0, 2.4, 0.8, 16, 0x292e33);
   for (let j = -8; j <= 8; j += 2) box(0, 2.7, j, 3.18, 0.86, 1.42, 0x1d3545);
+  box(0,1.79,0,3.16,.13,19,0xfdd899);
+  box(0,3.76,0,3.16,.12,19,0xe6dcd2);
+  for(const s of [-1,1]){
+    box(0,1.98,s*8.26,3.2,2.62,1.24,i?0x244378:0x903519);
+    box(0,2.66,s*8.26,3.22,.83,.72,0x263e4d);
+    box(0,.51,s*6.6,2.88,.72,3.25,0x192433);
+  }
   box(0, 2.8, 9.52, 2.7, 1, 0.1, 0x193448);
 }
 
@@ -629,6 +723,15 @@ body(0, 0.88, 0.2, 0.54, 0.15, 1.2, 0x312e2b, cube, bike);
 body(0, 0.96, -0.77, 0.54, 0.57, 0.29, 0xe54b29, cube, bike);
 body(0, 1, -0.94, 0.32, 0.23, 0.06, 0xffdd90, cube, bike);
 
+// Small canvas daypack, trim and shoes on the articulated character.
+body(0,1.09,.247,.37,.44,.16,0x6c3924);
+body(0,1.21,.34,.39,.13,.06,0xb46839);
+body(0,1.12,.38,.06,.09,.025,0xf8c067);
+for (const side of [-1,1]){
+  body(side*.195,1.17,.18,.055,.39,.06,0x573528);
+  body(0,-.44,-.14,1.07,.16,1.5,0x29242a,cube,limbs[side<0?0:2]);
+
+}
 const shade = body(0, 0.035, 0, 1.1, 0.02, 0.85, 0x4a453e, cyl, scene);
 let x, z, yaw, ride = false, velocity = 0, keys = {}, big = false, drag = false, clock = 0, muted = false, ac, motor, railSound, visited = new Set(), checkpoint = 0;
 
@@ -684,7 +787,7 @@ onpointermove = e => { if (drag) yaw += e.movementX * 0.006; };
 function blocked(X, Z) {
   return abs(X) > 950 || Z < -3280 || Z > 760 ||
     town.water.some(p => inside(X, Z, p)) ||
-    (!onRoad(X, Z) && (blocks.some(p => inside(X, Z, p)) || shops.some(([a, b]) => hypot(X - a, Z - b) < 4.35)));
+    solidAt(X,1.1,Z,.28) || blocks.some(p => inside(X,Z,p));
 }
 
 const ctx = $('map').getContext('2d');
@@ -758,13 +861,22 @@ function frame(now) {
     railSound[0].frequency.value = 70 + sin(clock * 29) * 8;
   }
 
-  let range = ride ? 6.4 : 5.0;
-  for (let d = 0.5; d < range; d += 0.4) {
-    const X = x - sin(yaw) * d, Z = z + cos(yaw) * d;
-    if (shops.some(([a, b]) => hypot(X - a, Z - b) < 4) || blocks.some(p => inside(X, Z, p))) { range = d; break; }
+  const desired = ride ? 6.4 : 5.7;
+  let range = desired;
+  for (let d=.1; d<=desired+.15; d+=.15) {
+    const X=x-sin(yaw)*d, Z=z+cos(yaw)*d;
+    const Y=height+1.65+(ride?1.6:1.1)*d/desired;
+    if(solidAt(X,Y,Z,.38) || blocks.some(p=>inside(X,Z,p))){
+      range=max(0,d-.22);
+      break;
+    }
   }
-  cam.position.set(x - sin(yaw) * range, height + (ride ? 3.25 : 2.5), z + cos(yaw) * range);
-  cam.lookAt(x + sin(yaw) * 4.5, height + 1.25, z - cos(yaw) * 4.5);
+  hero.visible=range>1.05;
+  bike.visible=ride && range>1.05;
+  cam.position.set(x-sin(yaw)*range,height+1.65+(ride?1.6:1.1)*range/desired,z+cos(yaw)*range);
+  cam.lookAt(x+sin(yaw)*5,height+(checkpoint===0 && hypot(x+19,z-41)<17?2.45:1.43),z-cos(yaw)*5);
+  skyDome.position.copy(cam.position);
+  waterTime.value=clock;
 
   if (clock - last > 0.125) {
     last = clock;
