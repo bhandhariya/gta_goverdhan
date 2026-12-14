@@ -4,12 +4,12 @@ This is a manual coordination record. Keep one current block. History belongs in
 
 ## Current
 
-- State — ACTIVE
-- Active agent — Gemini
+- State — IDLE
+- Active agent — None
 - Task — T-001
-- Stage — Review
-- Next agent — Gemini
-- Last updated — 2026-12-15T00:18:00+05:30
+- Stage — Verify
+- Next agent — Grok
+- Last updated — 2026-12-15T00:19:00+05:30
 - Blocker or recovery note — None
 
 ## Claim and release

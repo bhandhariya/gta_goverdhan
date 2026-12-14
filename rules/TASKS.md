@@ -5,7 +5,7 @@ One row per task. Keep IDs stable, starting at T-001. Link each task to [project
 | ID | Outcome | Criteria | Dependencies | Assignee | State | Evidence / findings | Next action |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 
-| T-001 | Write requirements and roadmap | AC-00 | — | Gemini | IN_REVIEW | C-001, V-001 | Check coverage and assumptions, then hand to Grok |
+| T-001 | Write requirements and roadmap | AC-00 | — | Grok | VERIFYING | C-001, V-001, R-001 (F-001..F-009) | Independently verify T-001 / AC-00 and review F-001..F-009, then hand to Codex |
 | T-002 | Define town polygon, pilot endpoints, circuit variants and exits | AC-01 | T-001 | Codex | PENDING | — | Present dated overlay and scope choices to owner |
 | T-003 | Build evidence and rights register | AC-01, AC-04 | T-002 | Codex | PENDING | — | Inventory roads and facades, reserve independent checkpoints, list missing photos |
 | T-004 | Select engine and target PC | AC-09, AC-10 | T-002 | Codex | PENDING | — | Compare terrain streaming, tools, licensing and hardware. Record owner decision before setup |
