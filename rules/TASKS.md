@@ -4,7 +4,7 @@ One row per task. Keep IDs stable, starting at T-001. Link each task to [project
 
 | ID | Outcome | Criteria | Dependencies | Assignee | State | Evidence / findings | Next action |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T-001 | Write requirements and roadmap | AC-00 | — | Gemini | IN_REVIEW | C-001, V-001, C-002, V-002, V-003, R-001, V-004, V-005, V-006, R-002, C-005, V-007, H-006, C-006, V-008, H-007, R-003, V-009, C-007, V-010, V-011, V-012, R-004, C-008, H-010, D-006, C-009, V-013, H-011 | Re-review v0.5 against D-006 and R-004, then hand to Grok |
+| T-001 | Write requirements and roadmap | AC-00 | — | Grok | VERIFYING | C-001, V-001, C-002, V-002, V-003, R-001, V-004, V-005, V-006, R-002, C-005, V-007, H-006, C-006, V-008, H-007, R-003, V-009, C-007, V-010, V-011, V-012, R-004, C-008, H-010, D-006, C-009, V-013, H-011, R-005, V-014, C-010 | Independently verify v0.5 (F-001, F-005, F-012, F-013 against D-006) and hand off to Codex |
 | T-002 | Include GDO, station road and both rail exits. Define town polygon, pilot endpoints and exits | AC-01 | T-001 | Codex | PENDING | — | Publish numbered sectors and dated overlay. Exclude deferred circuit work |
 | T-003 | Inventory railway geometry, station photos and crossings in evidence and rights register | AC-01, AC-04, AC-11 | T-002 | Codex | PENDING | — | Register tracks, station views, crossings, roads, facades and spot heights. Reserve six rail checkpoints and request missing views |
 | T-004 | Evaluate engine support for 2 GB GPUs and the 6 GB development PC | AC-09, AC-10 | T-002 | Codex | PENDING | — | Compare visual baseline, tier budgets, streaming, licensing and disk headroom. Record owner decision before setup |

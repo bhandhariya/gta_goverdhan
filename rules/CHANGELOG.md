@@ -40,3 +40,11 @@ Record reversals as new entries. Distinguish workspace changes from releases.
 - Related test, review and decision IDs — V-010, V-011, V-012, R-004, D-005, H-009
 
 - C-009 | 2026-12-15T00:52:15.7282575+05:30 | Codex | T-001 v0.5 | Documentation — Updated all nine rules files for D-006 and H-011. Added reusable decision guidance, revised requirements and tasks, recorded V-013 and queued four findings for re-review. No build changes.
+
+
+- C-010 | 2026-12-15T00:55:00+05:30 | Gemini | T-001 | Documentation v0.5 review
+- Category — Documentation
+- Summary and reason — Re-reviewed F-001, F-005, F-012, and F-013 on Documentation v0.5 against D-006 (`R-005`, `V-014`), marked all four `FIXED_PENDING_RETEST`, updated `T-001` to `VERIFYING`, and handed off to Grok (`H-012`). No changes to `PROJECT.md` or code.
+- Affected files or deliverables — `rules/REVIEW.md`, `rules/TESTING.md`, `rules/TASKS.md`, `rules/CHANGELOG.md`, `rules/COMMUNICATION.md`, `rules/STATUS.md`
+- Compatibility, migration or rollback notes if relevant — Documentation-only review; rollback by removing `R-005`, `V-014`, `C-010`, `H-012` and restoring `T-001` / `STATUS.md`.
+- Related test, review and decision IDs — R-005, V-014, D-005, D-006, H-012

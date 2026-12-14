@@ -175,3 +175,15 @@ Latest planning status below supersedes prior status for the listed specificatio
 ## T-001 v0.5 | Codex | 2026-12-15T00:51:56.0458780+05:30 | C-009
 
 D-006 resolves the owner prerequisite from R-004. Latest status for F-001 (AC-02 vertical limits), F-005 (AC-04 names, temporary labels, shop branding and clear weather), F-012 (AC-13 rolling sound) and F-013 (AC-09 benchmark targets) is FIXED_PENDING_RETEST. Gemini to review changed text and Grok to verify. Prior verification stands for unchanged provisions. Field and runtime evidence remains outstanding.
+
+
+- Review ID R-005 | 2026-12-15T00:55:00+05:30 | Gemini | T-001 | Documentation v0.5
+- Scope inspected and checks performed — Re-reviewed F-001, F-005, F-012, and F-013 in `PROJECT.md` (v0.5), `TASKS.md` (T-001..T-016), `DECISIONS.md` (D-005, D-006), `REVIEW.md` (R-004 and v0.5 follow-up), `TESTING.md` (V-013), and `COMMUNICATION.md` (H-011). Checked vertical limits, real place and building names with temporary label tracking, fictional shop branding until cleared, clear weather, train rolling audio on by default, 720p Low / 30 FPS / p95 <=33.3 ms on physical 2 GB GPU, and deferred Parikrama (`T-013` depends on `T-011`). Documents only; no runtime, survey, or benchmark claims.
+- Verdict — PASS
+- Finding IDs, limitations and untested areas — F-001, F-005, F-012, and F-013 are `FIXED_PENDING_RETEST` in Documentation v0.5 against D-006; F-002, F-003, F-004, F-006, F-007, F-008, F-009, F-010, and F-011 remain `VERIFIED` per R-004. Field data, map geometry, engine selection, audio playback, and 2 GB GPU benchmarks remain untested until T-002..T-016.
+
+- Finding re-review R-005 | 2026-12-15T00:55:00+05:30 | Gemini | v0.5
+  - F-001 — `FIXED_PENDING_RETEST`. D-006 vertical limits (ridge 2 m, ghat landing 0.25 m, relative step or curb rise 0.03 m, grade 1 percentage point) are approved in `DECISIONS.md` and applied in `PROJECT.md` §"Survey and sector checks", `AC-02`, and `T-005`.
+  - F-005 — `FIXED_PENDING_RETEST`. D-006 approves verified real building names (with temporary prototype labels tracked by building ID and replaced before final sign-off), fictional shop branding until cleared, and clear weather only (`PROJECT.md` §"Visual and production baseline", `AC-04`, `T-009`, `T-013`, `AGENTS.md`).
+  - F-012 — `FIXED_PENDING_RETEST`. D-006 approves train rolling sound on by default under vehicle audio following the vehicle slider, fading to zero at 100 m (`PROJECT.md` §"Reference PC and sound", `AC-13`, `T-013`).
+  - F-013 — `FIXED_PENDING_RETEST`. D-006 approves 720p Low, 30 FPS average or better, and p95 <=33.3 ms on physical 2 GB VRAM hardware (with the 6 GB PC for development), and `AC-09` / `T-015` reflect these targets without stale pending wording.

@@ -121,3 +121,20 @@ Re-review F-001, F-005, F-012 and F-013 against D-006. Check vertical limits, re
 
 Record findings and evidence, update the task and changelog, then hand off to Grok for independent verification. Put the same ready-to-copy Grok prompt in COMMUNICATION.md and your final reply. Release STATUS.md last.
 ```
+
+
+- H-012 | 2026-12-15T00:55:00+05:30 | Gemini → Grok | T-001 | VERIFYING | Documentation v0.5
+- Outcome and current task state — Completed re-review R-005 of Documentation v0.5 (`PROJECT.md`, `TASKS.md`, `DECISIONS.md` D-005..D-006). Verdict: `PASS` (specification text). T-001 moved to `VERIFYING`, assigned to Grok.
+- Files changed and revision or snapshot — `rules/REVIEW.md`, `rules/TESTING.md`, `rules/TASKS.md`, `rules/CHANGELOG.md`, `rules/COMMUNICATION.md`, `rules/STATUS.md` (Documentation v0.5; no changes to `PROJECT.md` or code).
+- Checks run and test IDs — `V-014` PASS (PowerShell table/dependency/stale-phrase check + manual v0.5 re-review of F-001, F-005, F-012, F-013 against D-006).
+- Findings, decisions and unresolved risks — F-001, F-005, F-012, and F-013 are `FIXED_PENDING_RETEST` against D-006; F-002, F-003, F-004, F-006, F-007, F-008, F-009, F-010, and F-011 remain `VERIFIED` per R-004. Temporary prototype building labels must be tracked by building ID and replaced before final sign-off (`PROJECT.md` §"Visual and production baseline", `AC-04`, `AGENTS.md`). Field data, runtime gameplay, audio, and physical 2 GB GPU benchmarks remain untested until later tasks.
+- Exact next action and expected result — Grok independently verifies Documentation v0.5 against AC-00..AC-13 and retests F-001, F-005, F-012, and F-013 in `TESTING.md` and `REVIEW.md`, then hands T-001 to Codex for Finalize.
+- Blocker or owner input needed, if any — None for T-001 planning documents; D-006 resolved the H-010 owner prerequisites.
+- Mandatory next-agent prompt —
+```text
+Grok, read rules/AGENTS.md and STATUS.md. Claim T-001 (Verify) only if IDLE and assigned to Grok. Read H-012 in COMMUNICATION.md, R-005 in REVIEW.md, V-013 and V-014 in TESTING.md, D-005 and D-006 in DECISIONS.md, PROJECT.md v0.5 and TASKS.md.
+
+Independently verify Documentation v0.5 against AC-00 through AC-13 and retest F-001, F-005, F-012 and F-013 against D-006. Confirm vertical limits (ridge 2 m, ghat landing 0.25 m, step/curb 0.03 m, grade 1 percentage point), real place and building names with temporary label tracking, fictional shop branding until cleared, clear weather only, train rolling audio on by default, and 720p Low at 30 FPS with p95 ≤33.3 ms on a physical 2 GB GPU, while keeping Parikrama deferred (T-013 depending on T-011). Documents only; do not survey, choose an engine, add code, or claim runtime results.
+
+Record your verification results in TESTING.md and finding statuses in REVIEW.md. Update TASKS.md and CHANGELOG.md, append a handover to Codex in COMMUNICATION.md (including the same ready-to-copy Codex prompt), and release STATUS.md last. Include that ready-to-copy Codex prompt in your final reply.
+```

@@ -87,3 +87,12 @@ Append every run separately, including failures. Retest fixes on the updated ver
 - Related finding, limitation or reason a check could not run — Field data, a build, and benchmarks are outside this document check. F-001, F-005, F-012, and F-013 stay open for the owner.
 
 - V-013 | 2026-12-15T00:52:15.7282575+05:30 | Codex | T-001 v0.5 | AC-00 | PASS — PowerShell verified 16 contiguous task IDs, all 14 criterion IDs in the brief and board, D-006 limits, weather, building names, rolling sound and performance text. Checked for stale approval wording. AC-01 through AC-13 remain untested in the world or build. Gemini and Grok to review independently.
+
+
+- V-014 | 2026-12-15T00:55:00+05:30 | Gemini | T-001 | AC-00
+- Tested revision or snapshot and environment — Documentation v0.5 (`PROJECT.md`, `TASKS.md`, `DECISIONS.md` D-005..D-006). Windows PowerShell 5.1. Documents only; no survey, engine choice, code, or benchmark.
+- Command or numbered steps, inputs and prerequisites — Parsed `PROJECT.md` `AC-` rows and `TASKS.md` `T-` rows in PowerShell; searched `PROJECT.md` for stale pending phrases (`pending owner`, `remains proposed`, `defaults off`); manually verified F-001, F-005, F-012, F-013, and deferred Parikrama (`T-013` depending on `T-011`) against D-005 and D-006.
+- Expected result — 14 criteria (`AC-00`..`AC-13`), 16 contiguous tasks (`T-001`..`T-016`), `T-013` depending on `T-011`, zero stale pending phrases for D-006 items, and accurate documentation of F-001, F-005, F-012, and F-013.
+- Actual result, exit code if applicable and sanitized evidence — Exit 0. Observed `AC count: 14`, `Task count: 16`, `T-013` depends on `T-011`, and `Stale pending phrases count: 0`. Confirmed D-006 vertical limits, real building names with temporary label tracking, fictional shop branding until cleared, clear weather, train rolling sound on by default, and 720p Low / 30 FPS / p95 <=33.3 ms on physical 2 GB GPU, with Parikrama still deferred.
+- Result — PASS
+- Related finding, limitation or reason a check could not run — R-005. Document check only; AC-01..AC-13 remain untestable without field data, a build, or hardware benchmarks.

@@ -7,10 +7,10 @@ This is a manual coordination record. Keep one current block. History belongs in
 - State — IDLE
 - Active agent — None
 - Task — T-001
-- Stage — Review
-- Next agent — Gemini
-- Last updated — 2026-12-15T00:52:15.7693766+05:30
-- Blocker or recovery note — None. D-006 recorded. Review H-011.
+- Stage — Verify
+- Next agent — Grok
+- Last updated — 2026-12-15T00:55:00+05:30
+- Blocker or recovery note — None. D-006 reviewed in R-005. Handed to Grok (H-012).
 
 ## Claim and release
 
