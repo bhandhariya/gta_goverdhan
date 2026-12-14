@@ -829,6 +829,29 @@ for(let i=-5;i<=5;i++){
   part(u,3.79,v,1.8,.16,1,0xffedc3,-.529);
   part(u,3.94,v,6.2,.18,15.98,0x70a6ba,-.529);
 }
+// Dedicated practice pad, beyond the playable town boundary.
+part(1650,-.025,0,420,.065,420,0xffffff,0,cube,null,'road');
+for(const radius of [25,53,100,166]){
+  const ring=new T.Mesh(new T.RingGeometry(radius-.13,radius+.13,160),new T.MeshBasicMaterial({color:0xe6c67b,side:T.DoubleSide}));
+  ring.rotation.x=-PI/2;ring.position.set(1650,.022,0);scene.add(ring);
+  for(let i=0;i<24;i++){
+    const a=PI*2*i/24,px=1650+radius*cos(a),pz=radius*sin(a);
+    part(px,.07,pz,.52,.12,.52,0x393535);
+    part(px,.4,pz,.4,.65,.4,0xff6219,0,cone);
+    part(px,.42,pz,.245,.108,.245,0xfff4d5,0,cyl);
+  }
+}
+for(const side of [-1,1]){
+  for(let i=-207;i<=207;i+=6){
+    const color=i%4===1?0xe65030:0xf1e7c9;
+    part(1650+i,.58,side*210,6,1.2,1,color);
+    part(1650+side*210,.58,i,1,1.2,6,color);
+  }
+}
+for(let i=-10;i<=10;i++){
+  part(1650+i*.76,.025,115,.76,.02,.78,i%2?0xf6f0df:0x262729);
+  part(1650+i*.76,.025,115.78,.76,.02,.78,i%2?0x262729:0xf6f0df);
+}
 // Standalone proving ground, well outside the playable OSM sector.
 part(-1600,-.025,-1188,18,.065,3700,0xffffff,0,cube,null,'road');
 for(const side of [-1,1]){
@@ -887,7 +910,7 @@ $('game').addEventListener('wheel',e=>{
   cameraZoom=max(.56,min(1.45,cameraZoom+e.deltaY*.00085));
 },{passive:false});
 let driving=false, orbit=0;
-const city=createStreet();
+const city=createStreet(), cockpit=createCockpit();
 const {root:hero,limbs}=city.walker(7);
 hero.scale.setScalar(1);
 const bag=new T.SphereGeometry(.5,14,10);
@@ -895,15 +918,15 @@ body(0,1.136,.163,.326,.441,.201,0x613f32,bag);
 body(0,1.045,.235,.265,.181,.11,0xa76c43,bag);
 function jump(i) {
   driving=false;
-  city.reset(); orbit=0; cameraZoom=1;
+  checkpoint=i; city.reset(); orbit=0; cameraZoom=1;
   if (i === 2) { clock = 0; last = -1; }
-  checkpoint = i;
-  [x, z, yaw] = i===3 ? [-1600,600,0] : spots[i];
+
+  [x, z, yaw] = i>=3 ? [-1600,600,0] : spots[i];
   velocity = 0;
   ride = false;
   keys = {};
   if(i===0){x=-15;z=34;yaw=2.03;driving=true}
-  if(i===3){x=-1600;z=600;yaw=0;driving=true}
+  if(i>=3){x=i===5?1650:-1600;z=i===5?134:600;yaw=0;driving=true}
   if(driving){city.player.position.set(x,0,z);city.player.rotation.y=-yaw}
 }
 jump(0);
@@ -928,9 +951,12 @@ onkeydown = e => {
   audio();
   keys[e.code] = true;
   if (e.repeat) return;
-  if (e.code === 'Space') e.preventDefault();
+  if (e.code === 'Space') { e.preventDefault(); city.impact.cancel(); }
+  if (e.code === 'KeyC') cockpit.toggle();
+  if (e.code === 'KeyK') cockpit.repair();
   if (e.code === 'KeyP') document.body.classList.toggle('photo');
-  if (e.code === 'KeyF' && checkpoint!==3) city.mount();
+  if (e.code === 'KeyF' && checkpoint<3) city.mount();
+  if (e.code === 'KeyX' && driving) city.impact.cancel();
   if (e.code === 'KeyB' && driving) city.impact.cycle();
   if (e.code === 'KeyJ') city.start();
   if (e.code === 'KeyH') city.horn();
@@ -938,10 +964,10 @@ onkeydown = e => {
   if (e.code === 'KeyR') jump(checkpoint);
   if (e.code === 'KeyM') { big = !big; $('radar').classList.toggle('big', big); }
   if (e.code === 'KeyV') muted = !muted;
-  if (['1', '2', '3', '4'].includes(e.key)) jump(+e.key - 1);
+  if (['1', '2', '3', '4', '5', '6'].includes(e.key)) jump(+e.key - 1);
 };
 onkeyup = e => keys[e.code] = false;
-onblur = () => { keys = {}; drag = false; ac?.suspend(); };
+onblur = () => { city.impact.cancel(); keys = {}; drag = false; ac?.suspend(); };
 onfocus = () => ac?.resume();
 $('game').onpointerdown = () => { audio(); drag = true; };
 onpointerup = () => drag = false;
@@ -975,7 +1001,13 @@ function radar() {
     ctx.font = 'bold ' + 16 / m + 'px Arial';
     ctx.fillText(i + 1, u, v);
   }
-  if(checkpoint===3)draw([[-1600,660],[-1600,-3038]],'#c6cbca',18);
+  if(checkpoint===5){
+    ctx.strokeStyle='#d9ba72';ctx.lineWidth=1.5/m;
+    for(const radius of [25,53,100,166]){
+      ctx.beginPath();ctx.arc(1650,0,radius,0,PI*2);ctx.stroke();
+    }
+    ctx.strokeRect(1440,-210,420,420);
+  }else if(checkpoint>=3)draw([[-1600,660],[-1600,-3038]],'#c6cbca',18);
   city.overlay(ctx,m);
   ctx.translate(x, z);
   ctx.rotate(yaw);
@@ -1037,8 +1069,12 @@ function frame(now) {
 
   if(!driving) orbit=0;
   if(!drag && abs(velocity)>1) orbit*=Math.exp(-dt*5);
-  const viewYaw=yaw+orbit;
-  const desired = cameraZoom*(driving ? 8.6 : ride ? 6.4 : 5.7);
+  city.handling.display(dt);
+  const slide=driving?city.handling.slip:0;
+  const speedFov=cockpit.active?74:62+(driving?min(10,abs(velocity)*.14):0);
+  if(abs(cam.fov-speedFov)>.025){cam.fov+=(speedFov-cam.fov)*(1-Math.exp(-dt*4));cam.updateProjectionMatrix()}
+  const viewYaw=yaw+orbit-slide*.78;
+  const desired = cameraZoom*(driving ? 8.6+abs(slide)*1.7 : ride ? 6.4 : 5.7);
   let range = desired;
   for (let d=.1; d<=desired+.15; d+=.15) {
     const X=x-sin(viewYaw)*d, Z=z+cos(viewYaw)*d;
@@ -1055,6 +1091,7 @@ function frame(now) {
   cam.position.set(x-sin(viewYaw)*range,height+1.65+(driving?2.65:ride?1.6:1.1)*cameraZoom*range/desired,z+cos(viewYaw)*range);
   const aim=driving?max(.35,5*cameraZoom-2.7*min(1,abs(orbit))):5;
   cam.lookAt(x+sin(viewYaw)*aim,height+(driving?1.05:checkpoint===0 && hypot(x+19,z-41)<17?2.45:1.43),z-cos(viewYaw)*aim);
+  cockpit.position(height);
   city.impact.tick(dt);
   skyDome.position.copy(cam.position);
   waterTime.value=clock;
@@ -1065,15 +1102,16 @@ function frame(now) {
     const ds = spots.map(([a, b]) => hypot(x - a, z - b));
     const idx = ds.indexOf(min(...ds));
     if (ds[idx] < 24) visited.add(idx);
-    $('place').textContent = checkpoint===3?'Speed test':ds[idx] < 100 ? spots[idx][3] : 'गोवर्धन';
+    $('place').textContent = checkpoint===5?'Drift arena':checkpoint===4?'Crash test':checkpoint===3?'Speed test':ds[idx] < 100 ? spots[idx][3] : 'गोवर्धन';
     $('hud').textContent = (driving ? 'Car' : ride ? 'Bike' : 'Walk') + '   •   ' + visited.size + '/3 places   •   ' + (muted ? 'Muted' : 'Sound on');
-    $('tip').textContent = checkpoint===3 ? 'TEST TRACK   ·   B  100 / 200 / 300   ·   Shift + W   ·   1  Town' : idx === 2 && ds[idx] < 100
+    $('tip').textContent = checkpoint===5 ? 'W  Accelerate   ·   A / D  Turn   ·   X  Handbrake   ·   R  Reset' : checkpoint===4 ? 'CRASH TEST  ·  Click BOOST  ·  R to retry' : checkpoint===3 ? 'TEST TRACK   ·   Select speed + BOOST   ·   1 Town' : idx === 2 && ds[idx] < 100
       ? 'GDO  ·  ' + (t < 24 ? 'Train arriving' : t < 32 ? 'At platform' : 'Train departing')
       : visited.size === 3
         ? '✓ तीनों जगहें देख लीं • Free roam'
         : 'Explore  /  ' + spots.map((p, i) => visited.has(i) ? '' : p[3] + ' ' + Math.round(ds[i]) + ' m').filter(Boolean).join('   ·   ');
   }
   renderer.render(scene, cam);
+  cockpit.draw();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

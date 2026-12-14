@@ -27,7 +27,7 @@ function createStreet(){
   ink.fillStyle='#1c2632';ink.font='bold 38px Arial';ink.textAlign='center';ink.fillText('BRAJ  01',128,42);
   const plateMap=new T.CanvasTexture(tag);plateMap.colorSpace=T.SRGBColorSpace;
   const plate=new T.Mesh(new T.PlaneGeometry(.62,.16),new T.MeshBasicMaterial({map:plateMap}));
-  plate.position.set(0,.62,2.165);player.userData.shell.add(plate);
+  plate.position.set(0,.02,.146);player.userData.bumpers[1].add(plate);
   const brake=new T.Mesh(new T.BoxGeometry(1.25,.064,.06),new T.MeshBasicMaterial({color:0xff3424}));
   brake.position.set(0,.853,2.17);player.userData.shell.add(brake);
   // Left-hand traffic uses the mapped main street, then turns around outside town centre.
@@ -41,6 +41,10 @@ function createStreet(){
     return [u+a*(d-lengths[i-1])+b*lane,v+b*(d-lengths[i-1])-a*lane,atan2(a,-b)];
   }
   const traffic=Array.from({length:14},(_,i)=>({obj:car([0xf2ece1,0x33849b,0x434858,0xc53c32,0xf4ba32][i%5]),d:(lengths[10]+(i%7)*total/7+(i<7?46:23))%total,dir:i<7?1:-1}));
+  // A stationary car on the optional proving ground, never on the town map.
+  const target={obj:car(0x168299),test:true};
+  target.obj.visible=false;
+  traffic.push(target);
   const skin=[0xbd7543,0x925133,0xd89b6a,0x864728],colors=[0x25859c,0xffaa32,0xb9345d,0x447c55,0x604f9c,0xe8d6a8,0xe44e32];
   const people=[];
   const torso=new T.LatheGeometry([[.001,.80],[.185,.81],[.165,.98],[.158,1.09],[.198,1.27],[.209,1.357],[.185,1.405],[.075,1.448],[.001,1.45]].map(([a,b])=>new T.Vector2(a,b)),14);
@@ -124,14 +128,21 @@ function createStreet(){
   let step=-1,done=false,money=0,steer=0,time=0,notice='',until=0;
   function say(text){notice=text;until=time+2.5}
   const impact=makeImpact(player,say);
+  const handling=createHandling();
   function park(){player.position.set(-15,0,34);player.rotation.y=-2.03;player.visible=true;brake.visible=false}
-  function reset(){impact.repair();step=-1;done=false;steer=0;park();notice='';until=0}
+  function reset(){
+    for(const a of traffic){
+      a.impact?.repair();a.stopped=false;
+      if(a.test){a.obj.visible=checkpoint===4;a.obj.position.set(-1599.34,0,380);a.obj.rotation.y=PI}
+    }
+    handling.reset();impact.repair();step=-1;done=false;steer=0;park();notice='';until=0}
   function mount(){
     if(driving){
+      impact.cancel();
       if(abs(velocity)>1.2){say('पहले कार रोकें  •  SPACE');return}
       for(const side of [1,-1,1.65,-1.65]){
         const u=x+cos(yaw)*1.65*side,v=z+sin(yaw)*1.65*side;
-        if(!blocked(u,v)&&!nearActor(u,v)){x=u;z=v;driving=false;velocity=0;return}
+        if(!blocked(u,v)&&!nearActor(u,v)){x=u;z=v;driving=false;velocity=0;handling.reset(false);return}
       }
       say('थोड़ा आगे पार्क करें');return;
     }
@@ -168,50 +179,76 @@ function createStreet(){
       traffic.some(({obj:o})=>o.visible&&hypot(X-o.position.x,Z-o.position.z)<2.15);
   }
   function drive(dt,turn,gas){
-    const braking=keys.Space||gas*velocity<0;
-    brake.visible=!!braking;steer+=(turn-steer)*min(1,dt*7);
-    const boost=keys.ShiftLeft||keys.ShiftRight;
-    const power=.45+.55*impact.health/100;
-    const limit=(boost?impact.cap:100)/3.6*power;
-    if(!impact.health) velocity=0;
-    else if(keys.Space||!gas) velocity=Math.sign(velocity)*max(0,abs(velocity)-dt*(keys.Space?21:2.8));
-    else if(velocity>limit && gas>0)velocity=max(limit,velocity-dt*6);
-    else velocity=max(-8,min(limit,velocity+gas*dt*(braking?15:boost?18*power:8*power)));
-    const rotation=steer*dt*max(-1,min(1,velocity/4))*1.65/(1+abs(velocity)*.034);
-    const angle=yaw+rotation;
+    const {angle,path,brake:braking}=handling.evolve(dt,turn,gas,impact);
+    brake.visible=braking;
+    steer=turn;
+    let collision=false;
     const steps=max(1,Math.ceil(abs(velocity)*dt/.38));
     for(let i=0;i<steps;i++){
-      const X=x+sin(angle)*velocity*dt/steps,Z=z-cos(angle)*velocity*dt/steps;
-      let hit=false, pedestrian=false, relative=abs(velocity);
+      const X=x+sin(path)*velocity*dt/steps,Z=z-cos(path)*velocity*dt/steps;
+      let hit=false, pedestrian=false, relative=abs(velocity), struck=null;
       for(const k of [-1.42,0,1.42]){
         const u=X+k*sin(angle),v=Z-k*cos(angle);
         if(k*Math.sign(velocity)>=0){
           pedestrian=people.some(({root:o})=>o.visible&&hypot(u-o.position.x,v-o.position.z)<1.21);
           if(pedestrian){hit=true;break}
-          const other=traffic.find(({obj:o})=>o.visible&&hypot(u-o.position.x,v-o.position.z)<2.15);
-          if(other){relative=abs(velocity-7.8*cos(angle+other.obj.rotation.y));hit=true;break}
+          const other=traffic.find(({obj:o})=>{
+            if(!o.visible)return false;
+            const dx=u-o.position.x,dz=v-o.position.z,r=o.rotation.y;
+            const lateral=dx*cos(r)-dz*sin(r),along=dx*sin(r)+dz*cos(r);
+            return hypot(max(0,abs(lateral)-.95),max(0,abs(along)-2.06))<.86;
+          });
+          if(other){
+            const speed=other.stopped||other.test?0:7.8;
+            relative=hypot(velocity-speed*cos(angle+other.obj.rotation.y),speed*sin(angle+other.obj.rotation.y));
+            struck=other;hit=true;break;
+          }
         }
-        const obstacle=checkpoint===3 ? abs(X+1600)>8 || Z< -3035 || Z>660 :
+        const obstacle=checkpoint===5 ? abs(X-1650)>207||abs(Z)>207 : checkpoint>=3 ? abs(X+1600)>8 || Z< -3035 || Z>660 :
           solidAt(u,1,v,.85)||blocked(u,v);
         if(obstacle){hit=true;break}
       }
       if(hit){
+        collision=true;
         if(!pedestrian){
-          impact.hit(relative,steer*.7,velocity>=0?-2:2);
+          let side=steer*.7;
+          if(struck && relative>=1.8){
+            const o=struck.obj,r=o.rotation.y;
+            const dx=o.position.x-x,dz=o.position.z-z;
+            side=max(-1,min(1,dx*cos(angle)+dz*sin(angle)));
+            const across=-dx*cos(r)+dz*sin(r),along=-dx*sin(r)-dz*cos(r);
+            struck.impact??=makeImpact(o,()=>{},true);
+            struck.impact.hit(relative*.92,max(-1,min(1,across)),max(-2,min(2,along)));
+            struck.stopped=true;
+            struck.slide=min(10,relative*.34)*Math.sign(velocity||1);
+            struck.heading=angle;struck.spin=side*min(2.8,relative*.09);
+          }
+          impact.hit(relative,side,velocity>=0?-2:2);
+          if(struck?.impact && relative>=1.8)say('IMPACT   •   You '+impact.health+'%   /   Other '+struck.impact.health+'%');
           velocity=impact.health && relative>4 ? -Math.sign(velocity)*min(3,relative*.14) : 0;
-        }else velocity=0;
+        }else{impact.cancel();velocity=0;}
         break;
       }
       x=X;z=Z;yaw=angle;
     }
-    player.position.set(x,0,z);player.rotation.y=-yaw;
-    player.userData.shell.rotation.z=steer*velocity*.0018+(impact.health===0?.075:0);
-    for(const w of player.userData.tyres){w.rotation.x-=velocity*dt/.345;w.rotation.y=w.position.z<0?-steer*.4:0}
+    player.position.x=x;player.position.z=z;player.rotation.y=-yaw;
+    handling.finish(dt,player,collision);
   }
   function update(dt){
     time+=dt;
     for(const agent of traffic){
       const {obj,dir}=agent;
+      if(agent.stopped){
+        const slide=agent.slide*dt;
+        const X=obj.position.x+sin(agent.heading)*slide,Z=obj.position.z-cos(agent.heading)*slide;
+        if(agent.test||!blocked(X,Z)){obj.position.x=X;obj.position.z=Z}
+        obj.rotation.y+=agent.spin*dt;
+        agent.slide*=Math.exp(-2.15*dt);agent.spin*=Math.exp(-3*dt);
+        obj.visible=hypot(x-obj.position.x,z-obj.position.z)<180;
+        agent.impact.tick(dt);
+        continue;
+      }
+      if(agent.test)continue;
       let [u,v,r]=sample(agent.d,dir*2.12);
       // Separate return carriageway east of the bazaar roundabout.
       if(dir<0 && u>235){
@@ -260,5 +297,5 @@ function createStreet(){
     }
     if(!driving){ctx.fillStyle='#fb7829';ctx.fillRect(player.position.x-3/m,player.position.z-3/m,6/m,6/m)}
   }
-  return {reset,mount,start,horn,drive,update,overlay,player,walker,gait,impact};
+  return {reset,mount,start,horn,drive,update,overlay,say,player,walker,gait,impact,traffic,handling};
 }

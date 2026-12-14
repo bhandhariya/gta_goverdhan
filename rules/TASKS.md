@@ -45,3 +45,5 @@ Assignee means current or initial responsible agent. For each row follow Codex b
 - P-002 | READY_FOR_OWNER | V-018, C-014 | Drive from temple and play Bazaar Delivery.
 - P-002 | READY_FOR_OWNER | C-015 V-019 | Inspect models with mouse wheel and P.
 - P-003 | READY_FOR_OWNER | V-020 C-016 | Preview surfaces, damage and speed modes.
+- P-004 | READY_FOR_OWNER | V-021 C-017 | Playtest with 4 or 5 and dashboard BOOST.
+- P-005 | READY_FOR_OWNER | V-022 C-018 | Driving and drift playtest.

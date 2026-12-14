@@ -13,8 +13,11 @@ Drag to orbit the car, scroll to zoom, and press P to hide or restore the HUD. L
 
 ## Boost and damage
 
-Press 4 for the separate simulated test lane, B to cycle the selected top speed (100, 200 or 300 km/h), and hold Shift + W to boost in a healthy car. Space brakes. Press 1 to return to town. The lane is outside the mapped area. Car exit is disabled on the test lane.
+Press 4 for the speed lane or 5 for the two-car crash lane. Choose 100, 200 or 300 km/h on the dashboard, then click BOOST to accelerate automatically. Click STOP BOOST to coast. Space brakes and cancels boost. B cycles the target. Shift + W still works manually. Press 1 to return to town. The lane is outside the mapped area. Car exit is disabled on the test lane.
 
-Vehicle and wall collisions can dent the player's car, reduce engine power and produce sparks, sound and smoke. A moving train strike disables the car. R resets the location and vehicle, cancelling a delivery. Damage is a game approximation. Pedestrians trigger automatic stopping.
+Both vehicles can deform, shed bumpers, lose glass and roll over depending on collision severity. A struck traffic car stops after sliding. R restores both vehicles. A moving train strike disables the car. R resets the location and vehicle, cancelling a delivery. Damage is a game approximation. Pedestrians trigger automatic stopping.
 
 [Surface sources](data/SOURCES.md). Render resolution capped at 1440 by 900, with 1024 shadow maps. Physical 2 GB testing still pending.
+
+### Drift practice
+Press 6 for the separate practice arena. Accelerate with W to 70–100 km/h, turn with A or D and tap X to lock the rear wheels. Release X and steer gently the other way to recover. X cancels boost. Space brakes normally. R resets the car and clears skid effects. See Goverdhan-drift.mp4.

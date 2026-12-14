@@ -13,7 +13,9 @@ function crashParts(car){
       shell.add(o);o.position.copy(original[i]);o.rotation.set(0,0,0);
     }
     loose.length=0;shards.count=0;glassAge=4;flip=broken=spin=hop=0;
-    glass.geometry.setIndex(new T.BufferAttribute(intact.slice(),1));
+    glass.geometry.index.array.set(intact);
+    glass.geometry.index.needsUpdate=true;
+    glass.geometry.setDrawRange(0,intact.length);
     car.rotation.z=car.rotation.x=0;car.position.y=0;
   }
   function drop(index,force){
@@ -28,14 +30,16 @@ function crashParts(car){
   function shatter(side,front,hard){
     // Cull only the impacted window faces; never mutate traffic's shared mesh.
     const idx=glass.geometry.index.array,p=glass.geometry.attributes.position,kept=[];
-    for(let n=0;n<idx.length;n+=3){
+    const rendered=min(idx.length,glass.geometry.drawRange.count);
+    for(let n=0;n<rendered;n+=3){
       const a=idx[n],b=idx[n+1],c=idx[n+2];
       const x=(p.getX(a)+p.getX(b)+p.getX(c))/3,z=(p.getZ(a)+p.getZ(b)+p.getZ(c))/3;
       const cut=hard || (abs(front)>1 ? z*Math.sign(front)>.48 : x*Math.sign(side)>.42);
       if(!cut)kept.push(a,b,c);
     }
-    if(kept.length===idx.length)return;
-    glass.geometry.setIndex(kept);
+    if(kept.length===rendered)return;
+    idx.fill(0);idx.set(kept);glass.geometry.index.needsUpdate=true;
+    glass.geometry.setDrawRange(0,kept.length);
     origin.set(side*.78,1.28,front*.51);car.localToWorld(origin);glassAge=0;
     if(ac&&!muted){
       const data=ac.createBuffer(1,Math.floor(ac.sampleRate*.53),ac.sampleRate);
@@ -53,7 +57,7 @@ function crashParts(car){
     if(speed>=10||rail)drop(front>0?1:0,force);
     if(speed>=15||rail||health<55)shatter(side,front,rail||speed>=31);
     if(!flip&&(rail||speed>=46||(abs(side)>.58&&speed>=31))){
-      flip=1;spin=4.4+force*1.6;hop=3.6+force*1.2;
+      flip=1;spin=4.4+min(2.5,speed*.032);hop=3.6+min(1.7,speed*.022);
       drop(front>0?0:1,force);
     }
     broken=panels.filter(o=>o.parent!==shell).length;
@@ -68,7 +72,7 @@ function crashParts(car){
       const a=PI*(1-(1-angularTime)**1.52);
       const bounce=t>1?sin((t-1)*16)*Math.exp(-5*(t-1))*.19:0;
       car.rotation.z=direction*(a+bounce);
-      const support=abs(sin(a))*.985+max(0,-cos(a))*1.57;
+      const support=abs(sin(a+bounce))*.985+max(0,-cos(a+bounce))*1.57;
       car.position.y=support+max(0,hop*t-4.905*t*t);
     }
     for(const piece of loose){
@@ -93,5 +97,5 @@ function crashParts(car){
       shards.instanceMatrix.needsUpdate=true;
     }
   }
-  return {restore,strike,tick,get state(){return {bumpers:broken,glass:glass.geometry.index.count<intact.length,flipped:!!flip}}};
+  return {restore,strike,tick,get state(){return {bumpers:broken,glass:glass.geometry.drawRange.count<intact.length,flipped:!!flip}}};
 }

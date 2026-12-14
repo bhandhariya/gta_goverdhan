@@ -156,3 +156,5 @@ Gemini, P-001 playtest done. Here are my real reference photos / feedback for Da
 - H-016 | 2026-12-15T01:23:48.4559836+05:30 | Codex → Owner | P-002 Street Drive | Reload index.html. J for Bazaar Delivery. F to exit after braking. D-007 playtest. V-018.
 - H-017 | 2026-12-15T01:31:30.5815360+05:30 | Codex → Owner | P-002 | C-015 V-019. Refresh index.html, orbit, scroll and toggle P. No review relay required.
 - H-018 | 2026-12-15T01:42:18.6579797+05:30 | Codex → Owner | P-003 C-016 V-020. Refresh index.html. 4 test lane, B selects cap, Shift + W boosts, R resets. Hardware validation outstanding.
+- H-019 | 2026-12-15T01:50:34.3541018+05:30 | Codex → Owner | P-004 | Reload index.html. Use 5, choose speed and click BOOST. R resets. View Goverdhan-crash.mp4. D-007 playtest.
+- H-020 | 2026-12-15T01:57:57.6448485+05:30 | Codex → Owner | P-005 C-018 V-022. Reload index.html. Press 6, W then A/D with X, release and countersteer. See Goverdhan-drift.mp4. D-007 playtest.

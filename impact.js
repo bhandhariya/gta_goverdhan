@@ -1,23 +1,41 @@
-// Player-only damage. The traffic cars keep their original shared geometry.
-function makeImpact(player,say){
+// Independent damage state for the driver and each struck traffic car.
+function makeImpact(player,say,isTraffic=false){
   const shell=player.userData.shell,paint=shell.children[0].material;
   const pieces=shell.children.slice(0,4).map(o=>{
     o.geometry=o.geometry.clone();
     return {g:o.geometry,rest:o.geometry.attributes.position.array.slice()};
   });
+  const parts=crashParts(player);
   const original=paint.color.clone();
+  let auto=false;
+  function select(n){
+    cap=n;
+    if(!isTraffic)document.querySelectorAll('[data-cap]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.cap)===n)));
+  }
+  function cancel(){auto=false}
+  function toggle(){
+    if(!driving||!health)return;
+    audio();auto=!auto;
+    say(auto?'BOOST ON  ·  '+cap+' km/h  ·  Space to brake':'BOOST OFF');
+  }
   const sparks=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial({color:0xffb53a}),28);
   const smoke=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshLambertMaterial({color:0x524f4d,transparent:true,opacity:.28,depthWrite:false}),12);
   const temp=new T.Object3D();
   for(const m of [sparks,smoke]){m.frustumCulled=false;m.count=0;scene.add(m)}
   let health=100,cap=100,cooldown=0,shake=0,age=2,elapsed=0,railLock=false;
+  if(!isTraffic){
+    document.querySelectorAll('[data-cap]').forEach(b=>b.onclick=()=>{select(Number(b.dataset.cap));b.blur()});
+    $('boost').onclick=()=>{toggle();$('boost').blur()};
+    select(300);
+  }
   const debris=Array.from({length:28},(_,i)=>({a:i*2.4,f:1+i%7,up:1+i%5}));
   const hitPoint=new T.Vector3();
   function cycle(){
-    cap=cap===300?100:cap+100;
+    select(cap===300?100:cap+100);
     say('BOOST  '+cap+' km/h   ·   Shift + W');
   }
   function repair(){
+    cancel();parts.restore();
     health=100;shake=0;cooldown=0;age=2;railLock=false;
     smoke.count=sparks.count=0;paint.color.copy(original);
     for(const {g,rest} of pieces){
@@ -57,9 +75,11 @@ function makeImpact(player,say){
       }
       p.needsUpdate=true;g.computeVertexNormals();
     }
-    if(front>0||rail) shell.children[4].visible=false;
+    cancel();
+    if(parts.strike(speed,side,front,rail,health))health=0;
+
     paint.color.copy(original).multiplyScalar(.46+.54*health/100);
-    crunch(strength);
+    if(!isTraffic)crunch(strength);
     say(health===0?'CAR WRECKED   ·   R to reset':'IMPACT   −'+loss+'%');
   }
   function trainContact(speed){
@@ -82,7 +102,7 @@ function makeImpact(player,say){
     if(driving){x=pos.x;z=pos.z;velocity=0}
   }
   function tick(dt){
-    age+=dt;elapsed+=dt;cooldown-=dt;
+    parts.tick(dt);age+=dt;elapsed+=dt;cooldown-=dt;
     shake*=Math.exp(-6*dt);
     sparks.count=0;
     if(age<.72){
@@ -105,13 +125,16 @@ function makeImpact(player,say){
       }
       smoke.instanceMatrix.needsUpdate=true;
     }
-    const boost=driving&&health>0&&(keys.ShiftLeft||keys.ShiftRight);
-    $('condition').textContent=health?'CAR  '+health+'%':'WRECKED · R';
+    if(isTraffic)return;
+    const boost=driving&&health>0&&(auto||keys.ShiftLeft||keys.ShiftRight);
+    $('condition').textContent=health?'CAR  '+health+'%':'WRECKED · K';
     $('condition').style.color=health>40?'#9ce1c5':'#ff9370';
-    $('boost').textContent=(boost?'BOOST ':'B · ')+cap+' km/h';
-    $('boost').style.color=boost?'#69faff':'#ffcd77';
+    $('boost').textContent=!health?'WRECKED':auto?'STOP BOOST':boost?'BOOSTING':'⚡ BOOST';
+    $('boost').setAttribute('aria-pressed',String(!!boost));
+    $('boost').disabled=!health;
+    $('boostHint').textContent=!health?'K · Repair here':auto?'Space · Brake':boost?'Shift + W · Active':'Choose km/h · Click BOOST';
     $('carInfo').hidden=!driving;
     if(shake>.002&&driving){cam.position.x+=sin(elapsed*119)*shake;cam.position.y+=cos(elapsed*94)*shake}
   }
-  return {cycle,repair,hit,trainContact,tick,get health(){return health},get cap(){return cap}};
+  return {cycle,repair,hit,trainContact,tick,toggle,cancel,get auto(){return auto},get damage(){return parts.state},get health(){return health},get cap(){return cap}};
 }

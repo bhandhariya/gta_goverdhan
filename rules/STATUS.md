@@ -6,11 +6,11 @@ This is a manual coordination record. Keep one current block. History belongs in
 
 - State — ACTIVE
 - Active agent — Codex
-- Task — P-003
+- Task — P-006
 - Stage — Build
-- Next agent — Owner
-- Last updated — 2026-12-15T01:45:07.3872435+05:30
-- Blocker or recovery note — None. C-016 ready, V-020.
+- Next agent — Codex
+- Last updated — 2026-12-15T02:02:32.6583559+05:30
+- Blocker or recovery note — None. C-018 ready, V-022.
 
 ## Claim and release
 
@@ -21,4 +21,3 @@ This is a manual coordination record. Keep one current block. History belongs in
 5. For a blocker requiring intervention, set BLOCKED, clear the active agent and name the person needed. Once resolved, the owner or designated successor records the resolution and returns the turn to IDLE before claiming.
 
 Simultaneous claims can race. Use an external lock or separate workspaces if concurrent editing is required.
-
