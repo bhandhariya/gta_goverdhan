@@ -58,3 +58,5 @@ Record reversals as new entries. Distinguish workspace changes from releases.
 - Compatibility, migration or rollback notes if relevant — Keeps all P-001 controls, 3 checkpoints, and ODbL attribution intact; procedural textures require no extra files or network fetches.
 - Related test, review and decision IDs — D-007, V-016, H-014
 - C-013 | 2026-12-15T01:14:28.6953287+05:30 | Codex | P-001 | play.js, view1.jpg to view3.jpg — Fixed camera clearance, sky tracking and reversed gate edge. Updated arches, water, ghats, train, station signs and avatar. V-017.
+- C-014 | 2026-12-15T01:23:48.4559836+05:30 | Codex | P-002 Street Drive — street.js, play.js, index.html, README, screenshots. Drivable car, lane traffic, pedestrians, Hindi interactions, horn and checkpoint delivery with cash.
+- C-015 | 2026-12-15T01:31:30.5815360+05:30 | Codex | P-002 — models.js, street.js, play.js and index.html. Profiled car meshes, glass and rims, pedestrian gait, bazaar details, world-scale asphalt, curb gaps, camera zoom and photo mode. V-019.

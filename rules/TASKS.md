@@ -42,3 +42,5 @@ Assignee means current or initial responsible agent. For each row follow Codex b
 - READY_FOR_OWNER requires verified criteria, recorded test results and no unresolved blocking findings. List remaining limitations.
 - DONE requires owner acceptance recorded in [Decisions](DECISIONS.md). A skipped or unavailable check does not count as a pass.
 - P-001 | READY_FOR_OWNER | C-013, V-017 | Playtest the repaired entrance and station.
+- P-002 | READY_FOR_OWNER | V-018, C-014 | Drive from temple and play Bazaar Delivery.
+- P-002 | READY_FOR_OWNER | C-015 V-019 | Inspect models with mouse wheel and P.

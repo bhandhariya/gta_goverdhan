@@ -20,50 +20,16 @@ function createStreet(){
     for(const [k,a] of [['position',pos],['normal',norm],['color',rgb]])geo.setAttribute(k,new T.Float32BufferAttribute(a,3));
     const obj=new T.Mesh(geo,material);obj.castShadow=obj.receiveShadow=true;return obj;
   }
-  const wheel=model(b=>{
-    b(0,0,0,.69,.26,.69,rubber,cyl,0,PI/2);
-    b(0,0,0,.46,.275,.46,steel,cyl,0,PI/2);
-    for(let i=0;i<5;i++)b(0,.13*cos(i*PI*.4),.13*sin(i*PI*.4),.29,.09,.09,rubber);
-  });
-  function car(paint){
-    const root=new T.Group();
-    const shell=model(b=>{
-      b(0,.48,0,1.87,.4,4.23,rubber);
-      b(0,.78,0,1.91,.62,4.13,paint);
-      b(0,1.08,-1.51,1.83,.11,1.03,paint,cube,.055);
-      b(0,1.31,.22,1.69,.57,2.08,glass);
-      b(0,1.33,-.97,1.67,.073,.89,glass,cube,-.74);
-      b(0,1.32,1.41,1.67,.076,.91,glass,cube,.74);
-      b(0,1.64,.22,1.72,.12,1.91,rubber);
-      b(0,1.7,1.24,1.76,.07,.39,rubber);
-      b(0,1.1,1.85,1.87,.13,.41,paint);
-      b(0,.8,2.074,1.84,.18,.04,rubber);
-      b(0,.57,2.095,.55,.16,.041,0xffebc5);
-      b(0,.65,-2.074,1.14,.38,.034,rubber);
-      for(const s of [-1,1]){
-        b(.99*s,1.16,-.76,.26,.13,.23,rubber);
-        b(.85*s,1.31,.2,.05,.61,.12,rubber);
-        b(.86*s,1.32,1.22,.1,.73,.14,paint,cube,-.37);
-        b(.87*s,1.31,-.86,.09,.75,.11,paint,cube,.38);
-        b(.96*s,.94,.08,.04,.06,.22,steel);
-        b(.96*s,.94,1.09,.04,.06,.22,steel);
-        b(.97*s,.45,0,.08,.14,2.2,rubber);
-        b(.71*s,.92,-2.085,.45,.14,.04,0xfff6c8);
-        b(.74*s,.78,2.113,.39,.15,.05,0xff2613);
-        b(.71*s,.36,2.12,.2,.1,.13,steel);
-        b(.55*s,1.179,-1.45,.15,.027,.78,rubber,cube,.058);
-      }
-    });
-    root.add(shell);
-    const tyres=[];
-    for(const s of [-1,1])for(const k of [-1,1]){
-      const tyre=wheel.clone();tyre.position.set(s*.914,.36,k*1.35);root.add(tyre);tyres.push(tyre)
-    }
-    root.userData.tyres=tyres;root.userData.shell=shell;scene.add(root);return root;
-  }
+  const {car,ball}=makeStreetModels(model);
   const player=car(0xf05a1e);
+  const tag=document.createElement('canvas');tag.width=256;tag.height=56;
+  const ink=tag.getContext('2d');ink.fillStyle='#fff4cb';ink.fillRect(0,0,256,56);
+  ink.fillStyle='#1c2632';ink.font='bold 38px Arial';ink.textAlign='center';ink.fillText('BRAJ  01',128,42);
+  const plateMap=new T.CanvasTexture(tag);plateMap.colorSpace=T.SRGBColorSpace;
+  const plate=new T.Mesh(new T.PlaneGeometry(.62,.16),new T.MeshBasicMaterial({map:plateMap}));
+  plate.position.set(0,.62,2.165);player.userData.shell.add(plate);
   const brake=new T.Mesh(new T.BoxGeometry(1.25,.064,.06),new T.MeshBasicMaterial({color:0xff3424}));
-  brake.position.set(0,1.61,1.435);player.add(brake);
+  brake.position.set(0,.853,2.17);player.userData.shell.add(brake);
   // Left-hand traffic uses the mapped main street, then turns around outside town centre.
   const route=[[-443,10],[-374,16],[-323,31],[-284,42],[-252,40],[-193,29],[-136,25],[-79,24],[-57,25],[-42,27],[-22,33],[-1,43],[18,52],[24,54],[103,95],[159,123],[207,146],[215,149],[223,137],[252,132],[317,117],[357,113],[393,125],[462,151],[545,185]];
   const lengths=[0];
@@ -77,23 +43,72 @@ function createStreet(){
   const traffic=Array.from({length:14},(_,i)=>({obj:car([0xf2ece1,0x33849b,0x434858,0xc53c32,0xf4ba32][i%5]),d:(lengths[10]+(i%7)*total/7+(i<7?46:23))%total,dir:i<7?1:-1}));
   const skin=[0xbd7543,0x925133,0xd89b6a,0x864728],colors=[0x25859c,0xffaa32,0xb9345d,0x447c55,0x604f9c,0xe8d6a8,0xe44e32];
   const people=[];
+  const torso=new T.LatheGeometry([[.001,.80],[.185,.81],[.165,.98],[.158,1.09],[.198,1.27],[.209,1.357],[.185,1.405],[.075,1.448],[.001,1.45]].map(([a,b])=>new T.Vector2(a,b)),14);
+  const lower=new T.CylinderGeometry(.144,.222,.52,14);
+  const sleeve=new T.CylinderGeometry(.058,.072,.245,10);
+  const pants=new T.CylinderGeometry(.092,.067,.42,10);
+  const shin=new T.CylinderGeometry(.068,.049,.37,10);
+  const forearm=new T.CylinderGeometry(.053,.034,.243,10);
   function walker(i){
     const root=new T.Group(),dress=colors[i%7],face=skin[i%4],long=i%3===0;
+    const hair=i%4===2?0x432b20:0x221c19,cloth=i%2?0x283657:0x5c4538;
+    const accent=[0xfec94e,0xe9e1c6,0x912037,0x26767a][i%4];
     root.add(model(b=>{
-      b(0,1.11,0,.44,.67,.29,dress);
-      b(0,1.55,0,.34,.41,.33,face,leaf);
-      b(0,1.69,.02,.37,.22,.37,i%5===0?0xf17e22:0x2a2321,leaf);
-      b(0,1.36,0,.46,.09,.32,long?0xffda79:0xffeed9);
-      if(long){b(0,.76,0,.51,.46,.35,dress);b(.1,1.17,-.16,.13,.46,.04,0xffda79,cube,0,.38)}
+      b(0,0,0,1,1,.712,dress,torso);
+      b(0,1.46,0,.136,.155,.139,face,cyl);
+      b(0,1.62,-.018,.238,.312,.261,face,ball);
+      b(0,1.699,-.002,.251,.202,.276,hair,ball);
+      b(0,1.627,.057,.242,.23,.164,hair,ball);
+      b(0,1.597,-.145,.048,.068,.046,face,ball);
+      b(0,1.551,-.131,.07,.011,.012,0x783e31,ball);
+      for(const side of [-1,1]){
+        b(.114*side,1.607,.001,.041,.082,.051,face,ball);
+        b(.047*side,1.633,-.136,.028,.016,.015,0x211712,ball);
+        b(.049*side,1.654,-.133,.05,.012,.018,hair,ball);
+        b(.19*side,1.345,0,.15,.17,.17,dress,ball);
+      }
+      if(long){
+        b(0,.85,0,1,.97,.78,dress,lower);
+        b(0,.612,0,.445,.037,.346,accent,cyl);
+        b(.02,1.17,-.134,.145,.556,.044,accent,ball,0,-.44);
+        b(0,1.57,.147,.165,.16,.173,hair,ball);
+      }else if(i%5===0){
+        b(0,1.736,.01,.292,.183,.321,0xef8025,ball);
+        b(0,1.4,.01,.295,.108,.268,accent,ball);
+      }else{
+        b(0,1.415,0,.2,.075,.178,dress,cyl);
+        b(0,.89,0,.374,.054,.272,cloth,cyl);
+      }
     }));
     const limbs=[];
     for(const side of [-1,1]){
-      const leg=model(b=>{b(0,-.37,0,.16,.74,.19,i%2?0x334359:0x5c4538);b(0,-.74,-.05,.18,.12,.29,rubber)});
-      leg.position.set(side*.115,.81,0);
-      const arm=model(b=>{b(0,-.14,0,.14,.31,.2,dress);b(0,-.45,0,.12,.35,.15,face)});
-      arm.position.set(side*.29,1.36,0);root.add(leg,arm);limbs.push(leg,arm);
+      const leg=model(b=>{
+        b(0,-.195,0,1,1,1,cloth,pants);
+        b(0,-.39,0,.138,.157,.145,cloth,ball);
+      });
+      const calf=model(b=>{
+        b(0,-.181,0,1,1,1,cloth,shin);
+        b(0,-.377,-.047,.137,.115,.265,rubber,ball);
+        b(0,-.411,-.047,.139,.046,.269,0xa79072,ball);
+      });
+      calf.position.y=-.39; leg.add(calf);leg.position.set(side*.095,.831,0);
+      const arm=model(b=>{
+        b(0,-.111,0,1,1,1,dress,sleeve);
+        b(0,-.258,0,.108,.135,.11,face,ball);
+        b(0,-.393,-.034,1,1,1,face,forearm,.25);
+        b(0,-.545,-.073,.084,.149,.092,face,ball,.25);
+      });
+      arm.position.set(side*.214,1.352,0);arm.rotation.z=side*.078;
+      root.add(leg,arm);limbs.push(leg,arm);
     }
-    root.scale.setScalar(.9+.04*(i%5));scene.add(root);return {root,limbs};
+    root.scale.setScalar(.92+.035*(i%5));scene.add(root);return {root,limbs};
+  }
+  function gait(limbs,phase,amount){
+    limbs.forEach((o,i)=>{
+      const stride=sin(phase+(i>1?PI:0));
+      o.rotation.x=(i%2?-.34:.44)*stride*amount;
+      if(i%2===0)o.children[0].rotation.x=-max(0,cos(phase+(i>1?PI:0)))*.77*amount;
+    });
   }
   // Pavement patrols plus pedestrians along the ghat and platform.
   for(let i=0;i<64;i++){
@@ -108,14 +123,14 @@ function createStreet(){
   const goals=[[18,50],[103,93],[201,141],[252,130],[347,112]];
   let step=-1,done=false,money=0,steer=0,time=0,notice='',until=0;
   function say(text){notice=text;until=time+2.5}
-  function park(){player.position.set(-15,0,34);player.rotation.y=-2.03;player.visible=true}
+  function park(){player.position.set(-15,0,34);player.rotation.y=-2.03;player.visible=true;brake.visible=false}
   function reset(){step=-1;done=false;steer=0;park();notice='';until=0}
   function mount(){
     if(driving){
       if(abs(velocity)>1.2){say('पहले कार रोकें  •  SPACE');return}
-      for(const side of [1,-1]){
+      for(const side of [1,-1,1.65,-1.65]){
         const u=x+cos(yaw)*1.65*side,v=z+sin(yaw)*1.65*side;
-        if(!blocked(u,v)){x=u;z=v;driving=false;velocity=0;return}
+        if(!blocked(u,v)&&!nearActor(u,v)){x=u;z=v;driving=false;velocity=0;return}
       }
       say('थोड़ा आगे पार्क करें');return;
     }
@@ -136,6 +151,11 @@ function createStreet(){
     jump(0);step=0;until=0;
   }
   function horn(){
+    if(!driving&&!ride){
+      const j=people.findIndex(({root:o})=>o.visible && hypot(x-o.position.x,z-o.position.z)<4);
+      say(j<0?'किसी पैदल यात्री के पास जाएँ':['राधे राधे! मानसी गंगा उत्तर की ओर है।','स्टेशन जाना है? नक्शा खोलने के लिए M दबाएँ।','बाज़ार में डिलीवरी का काम है। J दबाएँ।'][j%3]);
+      return;
+    }
     if(!ac||muted)return;
     for(const f of [345,435]){
       const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.value=f;
@@ -159,7 +179,7 @@ function createStreet(){
       let hit=false;
       for(const k of [-1.42,0,1.42]){
         const u=X+k*sin(angle),v=Z-k*cos(angle);
-        if(nearActor(u,v)||solidAt(u,1,v,.85)||blocked(u,v)){hit=true;break}
+        if((nearActor(u,v) && k*Math.sign(velocity)>=0)||solidAt(u,1,v,.85)||blocked(u,v)){hit=true;break}
       }
       if(hit){velocity=0;break}
       x=X;z=Z;yaw=angle;
@@ -172,7 +192,16 @@ function createStreet(){
     time+=dt;
     for(const agent of traffic){
       const {obj,dir}=agent;
-      const [u,v,r]=sample(agent.d,dir*2.12);
+      let [u,v,r]=sample(agent.d,dir*2.12);
+      // Separate return carriageway east of the bazaar roundabout.
+      if(dir<0 && u>235){
+        const back=[[235,143],[268,136],[294,130],[318,124],[345,120],[367,122],[380,127],[443,151],[539,188],[578,205]];
+        const i=back.findIndex(([X])=>X>=u);
+        if(i>0){
+          const [a,b]=back[i-1], [c,d]=back[i];
+          v=b+(d-b)*(u-a)/(c-a);r=atan2(c-a,b-d);
+        }
+      }
       const range=hypot(x-u,z-v);
       const ahead=dir*((x-u)*sin(r)-(z-v)*cos(r));
       const lateral=abs((x-u)*cos(r)+(z-v)*sin(r));
@@ -184,11 +213,11 @@ function createStreet(){
       const {root,limbs,u,v,r,span,speed}=person;
       root.visible=hypot(x-u,z-v)<105;if(!root.visible)continue;
       const t=person.t+dt*speed,X=u+sin(r)*sin(t)*span,Z=v-cos(r)*sin(t)*span;
-      if(solidAt(X,1,Z,.27)){person.t=PI-person.t;continue}
-      if(hypot(x-X,z-Z)<(driving?2.5:.65)&&hypot(x-X,z-Z)<hypot(x-root.position.x,z-root.position.z))continue;
+      if(solidAt(X,1,Z,.27)){person.t=PI-person.t;root.visible=false;continue}
+      if(root.position.lengthSq()>0&&hypot(x-X,z-Z)<(driving?2.5:.65)&&hypot(x-X,z-Z)<hypot(x-root.position.x,z-root.position.z))continue;
       person.t=t;root.position.set(X,(v< -2600?.28:0)+abs(sin(t*22))*.033,Z);
       root.rotation.y=-r+(cos(t)<0?PI:0);
-      limbs.forEach((o,i)=>o.rotation.x=sin(t*22)*abs(cos(t))*.51*[1,-1,-1,1][i]);
+      gait(limbs,t*22,abs(cos(t)));
     }
     if(step>=0){
       const [u,v]=goals[step];ring.position.set(u,.075,v);beacon.position.set(u,3.4+.32*sin(time*4),v);
@@ -211,5 +240,5 @@ function createStreet(){
     }
     if(!driving){ctx.fillStyle='#fb7829';ctx.fillRect(player.position.x-3/m,player.position.z-3/m,6/m,6/m)}
   }
-  return {reset,mount,start,horn,drive,update,overlay,player};
+  return {reset,mount,start,horn,drive,update,overlay,player,walker,gait};
 }

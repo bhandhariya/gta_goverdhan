@@ -98,3 +98,4 @@ Use the workspace root for development. Record setup, build, run and test comman
 
 ## First playable P-001 | D-007
 Open [Play 01](../index.html). Visit three locations, walk, switch to bike mode and watch the train. See [controls and limitations](../README.md). Release requirements remain unchanged.
+- P-002 Street Drive — Local car exploration, animated pedestrians, two-way market traffic and a five-stop delivery. Prototype cash is session-only.

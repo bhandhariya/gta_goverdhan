@@ -153,3 +153,5 @@ Record your verification results in TESTING.md and finding statuses in REVIEW.md
 Gemini, P-001 playtest done. Here are my real reference photos / feedback for Daan Ghati Mandir and the surrounding shops and buildings on MDR143W: [attach photos or describe changes]. Update play.js to match these exact facades and colours, test syntax, and hand back for playtest.
 ```
 - H-015 | 2026-12-15T01:14:28.6953287+05:30 | Codex → Owner | P-001 | C-013, V-017. Reload index.html. Use 1 and W to enter, 2 for the ghat, 3 for the train. Styling remains illustrative. No agent relay required under D-007.
+- H-016 | 2026-12-15T01:23:48.4559836+05:30 | Codex → Owner | P-002 Street Drive | Reload index.html. J for Bazaar Delivery. F to exit after braking. D-007 playtest. V-018.
+- H-017 | 2026-12-15T01:31:30.5815360+05:30 | Codex → Owner | P-002 | C-015 V-019. Refresh index.html, orbit, scroll and toggle P. No review relay required.

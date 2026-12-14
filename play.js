@@ -167,6 +167,37 @@ const matMap = {
   foliage: new T.MeshStandardMaterial({ roughness: 0.88, metalness: 0.0 })
 };
 
+// World-scaled asphalt, repairs and aggregate. A separate seed preserves the map.
+const sceneSeed=seed;
+const asphalt=makeTex(512,(c,n)=>{
+  const pixels=c.createImageData(n,n);
+  for(let i=0;i<n*n;i++){
+    const u=i%n,v=floor(i/n),grain=rand()*24-12;
+    const tone=85+grain+1.2*sin(.049*u+.8*sin(.085*v))+1.2*cos(.073*v)+2*sin(.62*(u+v));
+    pixels.data.set([tone,tone+1,tone+2,255],4*i);
+  }
+  c.putImageData(pixels,0,0);
+  for(let i=0;i<17;i++){
+    const a=rand()*n,b=rand()*n;
+    c.fillStyle='rgba(39,39,36,.15)';
+    c.fillRect(a,b,5+rand()*52,5+rand()*40);
+    c.beginPath();c.moveTo(a,b);
+    for(let j=1;j<14;j++) c.lineTo(a+j*2+rand()*5,b+j*3+rand()*4);
+    c.strokeStyle='rgba(26,26,26,.51)';c.lineWidth=.9;c.stroke();
+  }
+});
+seed=sceneSeed;
+matMap.road.map=asphalt;
+matMap.road.onBeforeCompile=shader=>{
+  shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`
+    #include <uv_vertex>
+    vMapUv=(instanceMatrix*vec4(position,1.)).xz*.14;`);
+  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+    #include <map_fragment>
+    float grain=texture2D(map,vMapUv*3.73).r;
+    diffuseColor.rgb*=.83+grain*1.9;`);
+};
+texGround.repeat.set(1070,1150);
 // Index solid scenery by its actual rotated footprint. Sample the whole camera
 // boom with clearance for the near plane, including projecting shop awnings.
 const cells = new Map();
@@ -328,6 +359,18 @@ function segments(p, cb) {
   }
 }
 
+// Test curb samples against all intersecting road centerlines, including later ways.
+const junctions=[];
+for(const [line,width] of town.roads) segments(line,(u,v,a,b,l)=>{
+  if(hypot(u,v)<550)junctions.push({u,v,a,b,l,width});
+});
+function crossesRoad(X,Z,A,B){
+  return junctions.some(({u,v,a,b,l,width})=>{
+    if(abs(a*A+b*B)>.95)return false;
+    const t=max(0,min(l,(X-u)*a+(Z-v)*b));
+    return (X-u-a*t)**2+(Z-v-b*t)**2<(width/2+.95)**2;
+  });
+}
 // Roads with asphalt/cobble surfaces, stone curbs & lane markings
 for (const [p, w] of town.roads) segments(p, (x, z, a, b, l, r) => {
   roads.push([x, z, a, b, l, w]);
@@ -337,10 +380,22 @@ for (const [p, w] of town.roads) segments(p, (x, z, a, b, l, r) => {
   part(X, -0.02, Z, w, 0.05, l + 0.6, isPaved ? 0xffffff : 0xccb89e, r, cube, null, isPaved ? 'road' : 'cobble');
   if (w >= 8) {
     for (let i = 2; i < l; i += 7) part(x + a * i, 0.014, z + b * i, 0.14, 0.02, 2.7, 0xffe49e, r);
-    // Stone curbs along major bazaar road near town center
-    if (hypot(X, Z) < 320) {
-      for (const s of [-1, 1]) {
-        part(X + b * s * (w / 2 + 0.18), 0.05, Z - a * s * (w / 2 + 0.18), 0.35, 0.14, l + 0.4, 0xd5be9f, r, cube, null, 'stone');
+    if (hypot(X,Z)<420 && l>7) {
+      for(const side of [-1,1]){
+        const offset=side*(w/2-.38);
+
+        for(let n=1;n<l;n+=2.2){
+          const edge=side*(w/2+.16);
+          if(crossesRoad(x+a*n+b*edge,z+b*n-a*edge,a,b))continue;
+          part(x+a*n+b*offset,.018,z+b*n-a*offset,.088,.012,2.19,0xd5c7a6,r);
+          part(x+a*n+b*edge,.073,z+b*n-a*edge,.35,.142,2.16,
+            floor(n/2.2)%2?0x565756:0xd7b683,r);
+        }
+        for(let n=8;n<l-2;n+=17){
+          const gutter=side*(w/2-.18);
+          part(x+a*n+b*gutter,.021,z+b*n-a*gutter,.29,.022,.77,0x373631,r);
+          for(let k=-3;k<=3;k++)part(x+a*(n+k*.105)+b*gutter,.036,z+b*(n+k*.105)-a*gutter,.28,.015,.027,0x88847c,r);
+        }
       }
     }
   }
@@ -518,7 +573,11 @@ function tree(x, z) {
   const h = 3.2 + rand() * 3.2;
   part(x, h * 0.5, z, 0.44, h, 0.44, 0x6f4e37, 0, cyl, null, 'lit');
   for (let i = -1; i < 2; i++) {
-    part(x + i * 1.25, h + 0.6 + rand() * 1.8, z + (rand() - 0.5) * 1.6, 3.8, 3.6, 3.8, [0x5e8a38, 0x3e6f3b, 0x779b3e][i + 1], rand(), leaf, null, 'foliage');
+    const Y=h+.6+rand()*1.8,Z=z+(rand()-.5)*1.6,spin=rand();
+    for(let j=0;j<(hypot(x,z)<260?9:1);j++){
+      const a=j*2.4+spin,spread=j?1.16:0,size=j?1.84:3.34;
+      part(x+i*1.25+spread*cos(a),Y+sin(3.3*a)*.72,Z+spread*sin(a),size,size*.94,size,[0x598138,0x467235,0x70963b][j%3],a,leaf,null,'foliage');
+    }
   }
   part(x, 0.02, z, 2.2, 0.04, 2.2, 0x8d805c, 0, cyl);
 }
@@ -587,6 +646,32 @@ for (const [x, z, a, b, l, w] of roads) {
       const local = (u, y, v, W, H, D, C, g = cube, m = 'plaster') =>
         part(X + cos(r) * u + sin(r) * v, y, Z - sin(r) * u + cos(r) * v, W, H, D, C, r, g, null, m);
 
+      const detailed=hypot(X,Z)<230, variant=abs(floor(X*13+Z*7))%5;
+      if (detailed) {
+        // Limewash trim, corner piers, rain pipes and balcony plants.
+        local(0,.215,4.35,8.35,.31,1.63,0xbba084,cube,'stone');
+        local(0,.09,5.29,8.42,.17,.45,0x9a846f);
+        for(const s of [-1,1]){
+          local(s*3.86,h/2,3.72,.32,h,.34,0xf0d6ab);
+          local(s*3.84,1.6,3.94,.18,3.2,.16,0x784929);
+          local(s*3.58,1.64,4.98,.059,2.93,.059,0x463a2c,cyl);
+          for(let f=0;f<3;f++){
+            const y=1.4+f*3.1;
+            local(s*4.118,y,0,.04,.16,7.28,0xdfc59b);
+            for(const v of [-1.7,1.7]){
+              local(s*4.123,y+.3,v,.06,1.44,1.08,0x40555c);
+              local(s*4.17,y+.3,v,.09,1.48,.058,0xdecfa2);
+              local(s*4.21,y+1.12,v,.39,.13,1.38,0xf1d8b5);
+            }
+          }
+        }
+        local(3.23,h/2,3.73,.114,h,.114,0x9c9585,cyl);
+        for(let n=-4;n<=4;n++){
+          local(n*.68,1.24,3.96,.35,.26,.34,[0xe58223,0xc34a21,0xb1a637][(n+4)%3],leaf);
+          local(n*.68,1.38,3.95,.18,.18,.18,0xe4a334,leaf);
+        }
+        for(let n=0;n<7;n++)local(0,2.25+n*.095,3.704,6.45,.027,.04,0x464b48);
+      }
       // Main building body + rooftop parapet + water tank
       local(0, h / 2, 0, 8.2, h, 7.2, c);
       local(0, h + 0.45, 0, 8.3, 0.9, 7.3, c);
@@ -604,22 +689,46 @@ for (const [x, z, a, b, l, w] of roads) {
         }
       }
       // Cloth awning / chhajja
-      local(0, 3.05, 4.35, 7.6, 0.16, 1.75, awningColors[floor(rand() * awningColors.length)]);
+      const awning=awningColors[floor(rand()*awningColors.length)];
+      local(0,2.93,4.35,7.6,.12,1.75,awning);
+      if(detailed)for(let j=-9;j<=9;j++){
+        const color=j%2===0?awning:0xffedc9;
+        local(j*.4,2.79,5.2,.398,.28,.07,color);
+        local(j*.4,2.96,4.35,.398,.087,1.75,color);
+      }
 
       // Upper floor windows, chhajja ledges & balcony railings
       for (let f = 1; f <= floors; f++) {
         const y = 1.6 + f * 3.1;
         local(0, y - 1.0, 4.05, 7.9, 0.18, 1.1, 0xf5d6a6, cube, 'stone'); // balcony slab
-        local(0, y - 0.55, 4.55, 7.8, 0.75, 0.08, 0x424a4f, cube, 'metal'); // balcony rail
+        local(0,y-.19,4.55,7.8,.074,.08,0x4b4741,cube,'metal');
+        if(detailed){
+          local(0,y-.75,4.55,7.8,.042,.06,0x48443e);
+          for(let j=-11;j<=11;j++)local(j*.35,y-.56,4.55,.036,.76,.04,0x45453f);
+          const u=(variant-2)*1.36;
+          local(u,y-.71,4.21,.39,.39,.39,0xb95128,cyl);
+          local(u,y-.37,4.21,.62,.54,.64,0x52743b,leaf);
+          if(variant%2===0){
+            local(-3.15,y+.42,3.82,.94,.65,.4,0xe2dfcf);
+            local(-3.15,y+.42,4.027,.53,.037,.53,0x524e4a,cyl);
+            for(let j=-3;j<=3;j++)local(-3.15,y+.42+j*.069,4.04,.68,.024,.024,0x717575);
+          }
+        }
         for (const u of [-2.2, 0, 2.2]) {
           local(u, y + 0.1, 3.62, 1.15, 1.5, 0.12, 0x33474f);
+          if(detailed){
+            const frame=variant===1?0x694430:0xf1dbb5;
+            for(let j=-1;j<=1;j++)local(u+j*.566,y+.1,3.71,.053,1.55,.07,frame);
+            local(u,y+.4,3.71,1.18,.046,.073,frame);
+            local(u,y-.64,3.75,1.31,.112,.22,frame);
+          }
           local(u, y + 0.95, 3.82, 1.4, 0.14, 0.55, 0xe8c798, cube, 'stone');
         }
       }
 
       // Bilingual/Hindi fictional shop signboard near town center
       if (hypot(X, Z) < 175) {
-        label(shopNames[floor(rand() * shopNames.length)], X + sin(r) * 3.74, 3.45, Z + cos(r) * 3.74, 5.2, r, '#125b5e', '#ffdf94');
+        label(shopNames[floor(rand() * shopNames.length)], X + sin(r) * 4.68, 3.62, Z + cos(r) * 4.68, 5.1, r, ['#125b5e','#853019','#304463','#802348','#624322'][variant], '#ffdf94');
       }
     }
   }
@@ -683,8 +792,8 @@ for(let i=-5;i<=5;i++){
 flush();
 
 // Train, Hero & Bike
-const train = new T.Group(), hero = new T.Group(), bike = new T.Group();
-scene.add(train, hero, bike);
+const train = new T.Group(), bike = new T.Group();
+scene.add(train, bike);
 const railAngle = atan2(475.7, 813.36);
 train.rotation.y = PI - railAngle;
 for (let i = 0; i < 6; i++) {
@@ -706,33 +815,13 @@ for (let i = 0; i < 6; i++) {
 }
 
 function body(x, y, z, w, h, d, c, g = cube, p = hero) { return part(x, y, z, w, h, d, c, 0, g, p); }
-const limbs = [];
-for (const s of [-1, 1]) {
-  limbs.push(body(s * 0.13, 0.45, 0, 0.21, 0.83, 0.24, 0x253552));
-  limbs.push(body(s * 0.34, 1.03, 0, 0.17, 0.63, 0.21, 0xc97943));
-}
-body(0, 1.12, 0, 0.52, 0.67, 0.34, 0x16818a);
-body(0, 1.65, 0, 0.43, 0.44, 0.42, 0xc48659, leaf);
-body(0, 1.81, 0.03, 0.47, 0.25, 0.46, 0x2c2223, leaf);
-body(0, 1.36, 0.2, 0.49, 0.13, 0.13, 0xf59433);
-body(-0.14, 1.15, 0.23, 0.16, 0.45, 0.09, 0xf59433);
-
 for (const s of [-1, 1]) body(0, 0.32, s * 0.76, 0.61, 0.18, 0.61, 0x252629, cyl, bike).rotation.z = PI / 2;
 body(0, 0.62, 0, 0.54, 0.42, 1.63, 0xb93829, cube, bike);
 body(0, 0.88, 0.2, 0.54, 0.15, 1.2, 0x312e2b, cube, bike);
 body(0, 0.96, -0.77, 0.54, 0.57, 0.29, 0xe54b29, cube, bike);
 body(0, 1, -0.94, 0.32, 0.23, 0.06, 0xffdd90, cube, bike);
 
-// Small canvas daypack, trim and shoes on the articulated character.
-body(0,1.09,.247,.37,.44,.16,0x6c3924);
-body(0,1.21,.34,.39,.13,.06,0xb46839);
-body(0,1.12,.38,.06,.09,.025,0xf8c067);
-for (const side of [-1,1]){
-  body(side*.195,1.17,.18,.055,.39,.06,0x573528);
-  body(0,-.44,-.14,1.07,.16,1.5,0x29242a,cube,limbs[side<0?0:2]);
 
-}
-const shade = body(0, 0.035, 0, 1.1, 0.02, 0.85, 0x4a453e, cyl, scene);
 let x, z, yaw, ride = false, velocity = 0, keys = {}, big = false, drag = false, clock = 0, muted = false, ac, motor, railSound, visited = new Set(), checkpoint = 0;
 
 // Spawn 0: On MDR143W facing Shri Daan Ghati Mandir Torana Gate
@@ -741,13 +830,28 @@ const spots = [
   [60, -239, 0, 'मानसी गंगा'],
   [-100, -2782, -0.48, 'गोवर्धन स्टेशन']
 ];
+let cameraZoom=1;
+$('game').addEventListener('wheel',e=>{
+  e.preventDefault();
+  cameraZoom=max(.56,min(1.45,cameraZoom+e.deltaY*.00085));
+},{passive:false});
+let driving=false, orbit=0;
+const city=createStreet();
+const {root:hero,limbs}=city.walker(7);
+hero.scale.setScalar(1);
+const bag=new T.SphereGeometry(.5,14,10);
+body(0,1.136,.163,.326,.441,.201,0x613f32,bag);
+body(0,1.045,.235,.265,.181,.11,0xa76c43,bag);
 function jump(i) {
+  driving=false;
+  city.reset(); orbit=0; cameraZoom=1;
   if (i === 2) { clock = 0; last = -1; }
   checkpoint = i;
   [x, z, yaw] = spots[i];
   velocity = 0;
   ride = false;
   keys = {};
+  if(i===0){x=-15;z=34;yaw=2.03;driving=true}
 }
 jump(0);
 
@@ -771,7 +875,12 @@ onkeydown = e => {
   audio();
   keys[e.code] = true;
   if (e.repeat) return;
-  if (e.code === 'KeyE') { ride = !ride; velocity = 0; }
+  if (e.code === 'Space') e.preventDefault();
+  if (e.code === 'KeyP') document.body.classList.toggle('photo');
+  if (e.code === 'KeyF') city.mount();
+  if (e.code === 'KeyJ') city.start();
+  if (e.code === 'KeyH') city.horn();
+  if (e.code === 'KeyE' && !driving) { ride = !ride; velocity = 0; }
   if (e.code === 'KeyR') jump(checkpoint);
   if (e.code === 'KeyM') { big = !big; $('radar').classList.toggle('big', big); }
   if (e.code === 'KeyV') muted = !muted;
@@ -782,7 +891,7 @@ onblur = () => { keys = {}; drag = false; ac?.suspend(); };
 onfocus = () => ac?.resume();
 $('game').onpointerdown = () => { audio(); drag = true; };
 onpointerup = () => drag = false;
-onpointermove = e => { if (drag) yaw += e.movementX * 0.006; };
+onpointermove = e => { if(!drag)return; if(driving)orbit+=e.movementX*.006;else yaw+=e.movementX*.006; };
 
 function blocked(X, Z) {
   return abs(X) > 950 || Z < -3280 || Z > 760 ||
@@ -812,6 +921,7 @@ function radar() {
     ctx.font = 'bold ' + 16 / m + 'px Arial';
     ctx.fillText(i + 1, u, v);
   }
+  city.overlay(ctx,m);
   ctx.translate(x, z);
   ctx.rotate(yaw);
   ctx.scale(1 / m, 1 / m);
@@ -824,24 +934,31 @@ function frame(now) {
   prev = now;
   clock += dt;
   const key = (a, b) => Number(!!(keys[a] || keys[b]));
-  yaw += (key('KeyD', 'ArrowRight') - key('KeyA', 'ArrowLeft')) * dt * (ride ? 1.72 : 2.35);
+  city.update(dt);
+  if(driving){
+    city.drive(dt,key('KeyD','ArrowRight')-key('KeyA','ArrowLeft'),key('KeyW','ArrowUp')-key('KeyS','ArrowDown'));
+  }else{
+    yaw += (key('KeyD', 'ArrowRight') - key('KeyA', 'ArrowLeft')) * dt * (ride ? 1.72 : 2.35);
   const move = key('KeyW', 'ArrowUp') - key('KeyS', 'ArrowDown');
   velocity += ((ride ? (move < 0 ? 6 : 19) : keys.ShiftLeft ? 8 : 4) * move - velocity) * min(1, dt * (ride ? 3 : 14));
   const dx = sin(yaw) * velocity * dt, dz = -cos(yaw) * velocity * dt;
   if (dx && !blocked(x + dx, z)) x += dx;
   if (dz && !blocked(x, z + dz)) z += dz;
 
+  }
   let height = town.platforms.some(p => inside(x, z, p)) ? 0.29 : 0;
   if (town.danGhati && inside(x, z, town.danGhati)) height = 0.46;
   if (x > 39 && x < 81 && z < -237 && z > -260) height = min((z + 260) * 0.08, max(0, (-237 - z) * 0.16));
 
   hero.position.set(x, height + (ride ? 0.19 : 0), z);
   bike.position.set(x, height, z);
-  shade.position.set(x, height + 0.04, z);
+
   hero.rotation.y = bike.rotation.y = -yaw;
   bike.visible = ride;
-  limbs.forEach((o, i) => {
-    o.rotation.x = ride ? (i % 2 ? 1.1 : -0.72) : sin(clock * 10) * min(0.61, abs(velocity) * 0.14) * ([1, -1, -1, 1][i]);
+  city.gait(limbs,clock*10,min(1,abs(velocity)*.22));
+  if(ride)limbs.forEach((o,i)=>{
+    o.rotation.x=i%2?1.13:1.08;
+    if(i%2===0)o.children[0].rotation.x=-1.47;
   });
 
   // Follow player with directional shadow frustum for crisp local shadows
@@ -853,28 +970,34 @@ function frame(now) {
   train.position.set(-103 + sin(railAngle) * dist, 0, -2818 - cos(railAngle) * dist);
 
   if (ac) {
-    motor[0].frequency.value = 52 + abs(velocity) * 4;
-    motor[1].setTargetAtTime(ride && !muted ? 0.042 : 0, ac.currentTime, 0.05);
+    motor[0].frequency.value = (driving?40:52) + abs(velocity) * (driving?2.6:4);
+    motor[1].setTargetAtTime((driving || ride) && !muted ? 0.042 : 0, ac.currentTime, 0.05);
     let near = Infinity;
     for (let i = 0; i < 6; i++) near = min(near, hypot(x - train.position.x + sin(railAngle) * 20 * i, z - train.position.z - cos(railAngle) * 20 * i));
     railSound[1].setTargetAtTime(muted || dist === 0 ? 0 : max(0, 1 - near / 100) * 0.06, ac.currentTime, 0.04);
     railSound[0].frequency.value = 70 + sin(clock * 29) * 8;
   }
 
-  const desired = ride ? 6.4 : 5.7;
+  if(!driving) orbit=0;
+  if(!drag && abs(velocity)>1) orbit*=Math.exp(-dt*5);
+  const viewYaw=yaw+orbit;
+  const desired = cameraZoom*(driving ? 8.6 : ride ? 6.4 : 5.7);
   let range = desired;
   for (let d=.1; d<=desired+.15; d+=.15) {
-    const X=x-sin(yaw)*d, Z=z+cos(yaw)*d;
-    const Y=height+1.65+(ride?1.6:1.1)*d/desired;
+    const X=x-sin(viewYaw)*d, Z=z+cos(viewYaw)*d;
+    const Y=height+1.65+(driving?2.65:ride?1.6:1.1)*cameraZoom*d/desired;
     if(solidAt(X,Y,Z,.38) || blocks.some(p=>inside(X,Z,p))){
       range=max(0,d-.22);
       break;
     }
   }
-  hero.visible=range>1.05;
+  hero.visible=!driving && range>1.05;
+  city.player.visible=!driving || range>2.5;
+
   bike.visible=ride && range>1.05;
-  cam.position.set(x-sin(yaw)*range,height+1.65+(ride?1.6:1.1)*range/desired,z+cos(yaw)*range);
-  cam.lookAt(x+sin(yaw)*5,height+(checkpoint===0 && hypot(x+19,z-41)<17?2.45:1.43),z-cos(yaw)*5);
+  cam.position.set(x-sin(viewYaw)*range,height+1.65+(driving?2.65:ride?1.6:1.1)*cameraZoom*range/desired,z+cos(viewYaw)*range);
+  const aim=driving?max(.35,5*cameraZoom-2.7*min(1,abs(orbit))):5;
+  cam.lookAt(x+sin(viewYaw)*aim,height+(driving?1.05:checkpoint===0 && hypot(x+19,z-41)<17?2.45:1.43),z-cos(viewYaw)*aim);
   skyDome.position.copy(cam.position);
   waterTime.value=clock;
 
@@ -885,7 +1008,7 @@ function frame(now) {
     const idx = ds.indexOf(min(...ds));
     if (ds[idx] < 24) visited.add(idx);
     $('place').textContent = ds[idx] < 100 ? spots[idx][3] : 'गोवर्धन';
-    $('hud').textContent = (ride ? 'Bike · ' + Math.round(abs(velocity) * 3.6) + ' km/h' : 'On foot') + '   •   ' + visited.size + '/3 places   •   ' + (muted ? 'Muted' : 'Sound on');
+    $('hud').textContent = (driving ? 'Car' : ride ? 'Bike' : 'Walk') + '   •   ' + visited.size + '/3 places   •   ' + (muted ? 'Muted' : 'Sound on');
     $('tip').textContent = idx === 2 && ds[idx] < 100
       ? 'GDO  ·  ' + (t < 24 ? 'Train arriving' : t < 32 ? 'At platform' : 'Train departing')
       : visited.size === 3
