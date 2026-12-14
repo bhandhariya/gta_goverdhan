@@ -9,8 +9,8 @@ This is a manual coordination record. Keep one current block. History belongs in
 - Task — P-001
 - Stage — Playtest
 - Next agent — Owner
-- Last updated — 2026-12-15T01:03:07.3034866+05:30
-- Blocker or recovery note — None. Review deferred under D-007.
+- Last updated — 2026-12-15T01:09:00+05:30
+- Blocker or recovery note — None. Graphics & Daan Ghati 1:1 OSM upgrade complete (C-012, V-016). Ready for owner playtest in index.html.
 
 ## Claim and release
 

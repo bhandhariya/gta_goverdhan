@@ -97,3 +97,12 @@ Append every run separately, including failures. Retest fixes on the updated ver
 - Result — PASS
 - Related finding, limitation or reason a check could not run — R-005. Document check only; AC-01..AC-13 remain untestable without field data, a build, or hardware benchmarks.
 - V-015 | 2026-12-15T01:03:07.3034866+05:30 | Codex | P-001 | PASS Chrome smoke test — Local file at 900×540, three unblocked spawns, visited 3/3, W moved player, E and M toggled, sampled train Z at arrival, stop and departure (-2813.9, -2818, -2831.5 m). Screenshots view1.jpg to view3.jpg. No field verification, audio listening test or GPU benchmark.
+
+
+- V-016 | 2026-12-15T01:09:00+05:30 | Gemini | P-001 | D-007
+- Tested revision or snapshot and environment — `data/prepare.cjs`, `data/map.js`, `play.js`. Windows PowerShell 5.1, Node.js.
+- Command or numbered steps, inputs and prerequisites — Ran `node data/prepare.cjs` to export OSM `danGhati` (`673308052`), `harideva` (`335565194`), and `waterTower` (`6305407770`) into `data/map.js`, then ran `node --check play.js` and `node --check data/prepare.cjs`.
+- Expected result — `data/map.js` regenerates cleanly and both scripts pass syntax validation with exit code 0.
+- Actual result, exit code if applicable and sanitized evidence — Exit 0 for `node data/prepare.cjs` (727 roads, 100 buildings, 15 water polygons, 2 platforms) and exit 0 for both `node --check` checks. Visual rendering in browser awaits owner playtest in `index.html`.
+- Result — PASS
+- Related finding, limitation or reason a check could not run — Browser WebGL2 rendering and FPS were not run headlessly here; owner playtest requested. Real facade photos from the owner are still needed for exact shop-by-shop visual matching around Daan Ghati.

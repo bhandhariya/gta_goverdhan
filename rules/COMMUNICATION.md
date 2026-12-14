@@ -139,3 +139,16 @@ Independently verify Documentation v0.5 against AC-00 through AC-13 and retest F
 Record your verification results in TESTING.md and finding statuses in REVIEW.md. Update TASKS.md and CHANGELOG.md, append a handover to Codex in COMMUNICATION.md (including the same ready-to-copy Codex prompt), and release STATUS.md last. Include that ready-to-copy Codex prompt in your final reply.
 ```
 - H-013 | 2026-12-15T01:03:07.3034866+05:30 | Codex → Owner | P-001 playable in index.html. D-007 supersedes H-012 scheduling. Try 1/2/3 and E. No manual relay needed. Review later. V-015.
+
+
+- H-014 | 2026-12-15T01:09:00+05:30 | Gemini → Owner | P-001 | READY_FOR_OWNER
+- Outcome and current task state — Upgraded `P-001` graphics and built the Daan Ghati Mandir area on its real 1:1 OSM footprint (`673308052`) along `MDR143W`, plus surrounding bazaar shops, Harideva Mandir (`335565194`), Water Tower (`6305407770`), and overhead wires.
+- Files changed and revision or snapshot — `data/prepare.cjs`, `data/map.js`, `play.js`, `rules/TESTING.md`, `rules/CHANGELOG.md`, `rules/TASKS.md`, `rules/COMMUNICATION.md`, `rules/STATUS.md`.
+- Checks run and test IDs — `V-016` PASS (`node data/prepare.cjs`, `node --check play.js`, `node --check data/prepare.cjs`). Browser playtest awaits Owner.
+- Findings, decisions and unresolved risks — OSM had only 1 `building=*` footprint within 220 m of Daan Ghati, so surrounding bazaar shops use illustrative multi-story Govardhan shopfronts with fictional branding per `D-006` until the Owner supplies real facade photos.
+- Exact next action and expected result — Owner opens `index.html` to playtest the upgraded Daan Ghati Mandir & bazaar graphics, and shares real reference photos for any specific shops/buildings around Daan Ghati to match 1:1.
+- Blocker or owner input needed, if any — Local photos of Daan Ghati main gate/frontage and immediate neighbouring shops on `MDR143W` for exact 1:1 facade matching.
+- Mandatory next-agent prompt —
+```text
+Gemini, P-001 playtest done. Here are my real reference photos / feedback for Daan Ghati Mandir and the surrounding shops and buildings on MDR143W: [attach photos or describe changes]. Update play.js to match these exact facades and colours, test syntax, and hand back for playtest.
+```

@@ -23,7 +23,7 @@ One row per task. Keep IDs stable, starting at T-001. Link each task to [project
 
 ## Playable prototype | D-007
 
-P-001 | Owner playtest | READY_FOR_OWNER | V-015 | Open index.html and try all three locations. Standalone demo outside the release dependency chain. Resume from feedback.
+P-001 | Owner playtest | READY_FOR_OWNER | V-015, V-016, C-012 | Open index.html to inspect realistic graphics, Daan Ghati Mandir (1:1 OSM footprint), bazaar shops, and MDR143W road; share missing local facade photos for exact shop matching.
 
 ## Milestones and review
 

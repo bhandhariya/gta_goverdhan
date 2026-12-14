@@ -49,3 +49,11 @@ Record reversals as new entries. Distinguish workspace changes from releases.
 - Compatibility, migration or rollback notes if relevant — Documentation-only review; rollback by removing `R-005`, `V-014`, `C-010`, `H-012` and restoring `T-001` / `STATUS.md`.
 - Related test, review and decision IDs — R-005, V-014, D-005, D-006, H-012
 - C-011 | 2026-12-15T01:03:07.3034866+05:30 | Codex | P-001 — Offline Three.js demo, OSM data, streetscape, bike, vehicle sound synthesis, moving train and map. V-015, D-007.
+
+
+- C-012 | 2026-12-15T01:09:00+05:30 | Gemini | P-001 | Realistic graphics & Daan Ghati Mandir upgrade
+- Category — Changed
+- Summary and reason — Upgraded `play.js` with PBR `MeshStandardMaterial`, procedural tileable textures (asphalt, cobble, sandstone, plaster, ground, water), sky dome shader, ACES Filmic tone mapping, and dynamic soft shadows. Replaced placeholder Daan Ghati boxes with 1:1 OSM footprint (`673308052`), Torana gate, Shikhara, Giriraj Shila sanctum, Harideva Mandir (`335565194`), Water Tower (`6305407770`), multi-story bazaar shops, and overhead electric poles/wires along `MDR143W`.
+- Affected files or deliverables — `data/prepare.cjs`, `data/map.js`, `play.js`, `rules/TESTING.md`, `rules/CHANGELOG.md`, `rules/TASKS.md`, `rules/COMMUNICATION.md`, `rules/STATUS.md`
+- Compatibility, migration or rollback notes if relevant — Keeps all P-001 controls, 3 checkpoints, and ODbL attribution intact; procedural textures require no extra files or network fetches.
+- Related test, review and decision IDs — D-007, V-016, H-014
