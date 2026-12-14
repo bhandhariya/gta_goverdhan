@@ -100,6 +100,7 @@ function translateHud(){
  camButton.textContent=keyLabel('KeyC')+' · '+(cockpit.active?L('Chase','बाहर'):L('Cockpit','अंदर'));
  $('repair').textContent=keyLabel('KeyK')+' · '+L('Repair','मरम्मत');
  $('paint').textContent='U · '+L('Paint','रंग');
+ $('vehBtn').textContent='G · '+L('Vehicle','वाहन');
  $('perf').hidden=!prefs.perf;
  const labels=journey.places;
  if(checkpoint<3){

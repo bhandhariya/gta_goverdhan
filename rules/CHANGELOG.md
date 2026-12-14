@@ -72,3 +72,11 @@ Record reversals as new entries. Distinguish workspace changes from releases.
 - Affected files or deliverables — `index.html`, `play.js`, `street.js`, `world.js`, `navigation.js`, `settings.js`, `rules/TESTING.md`, `rules/CHANGELOG.md`, `rules/TASKS.md`, `rules/COMMUNICATION.md`, `rules/STATUS.md`
 - Compatibility, migration or rollback notes if relevant — Preserves all existing P-001..P-005 controls and `govardhan.drive.v1` save compatibility.
 - Related test, review and decision IDs — D-007, V-023, H-021
+
+
+- C-020 | 2026-12-15T02:27:00+05:30 | Gemini | P-007 | 19-point upgrade & GitHub Pages readiness
+- Category — Added / Changed
+- Summary and reason — Added `G` driveable vehicle switcher (Sedan / Compact Hatch / E-Rickshaw), `Q`/`Z` turn signals + white reverse lights, spring-damper car suspension (`suspY`/`suspVel`), AI lane-shift overtaking, 3D cockpit mirror & indicator stalk, speed-dependent wind/tyre noise + electric e-rickshaw whine, 3D world-space navigation ribbon, 13 searchable landmarks + `Passenger taxi (+₹300)` job, Manasi Ganga ghat diyas, GDO Foot-Overbridge, expanded temple pilgrim crowd, Photo Mode (`P`) filter & FOV bar, responsive `1280px` HUD layout, and `.nojekyll` for GitHub Pages deployment.
+- Affected files or deliverables — `.nojekyll`, `index.html`, `play.js`, `street.js`, `cockpit.js`, `navigation.js`, `settings.js`, `rules/TESTING.md`, `rules/CHANGELOG.md`, `rules/TASKS.md`, `rules/COMMUNICATION.md`, `rules/STATUS.md`
+- Compatibility, migration or rollback notes if relevant — All `<script src>` paths are relative; `index.html` runs 100% client-side on GitHub Pages without a build step.
+- Related test, review and decision IDs — D-007, V-024, H-022

@@ -55,11 +55,17 @@ function makeJourney(){
   [-169,-216,'Govardhan Town Center','गोवर्धन नगर केंद्र'],
   [215,149,'Bazaar Chowk East','बाज़ार चौक पूर्व'],
   [545,185,'Mathura Road Exit','मथुरा मार्ग निकास'],
-  [-443,10,'Deeg Road Exit','डीग मार्ग निकास']
+  [-443,10,'Deeg Road Exit','डीग मार्ग निकास'],
+  [24,54,'Daan Ghati Bazaar','दानघाटी बाज़ार'],
+  [-395,-2318,'Alwar Rail Exit','अलवर रेल निकास'],
+  [80,-3131,'Mathura Rail Exit','मथुरा रेल निकास']
  ];
  const route=makeRoutes();
  let destination=-1,path=[],anchor=[],lastMode,updated=-10,activity=-1,stage=0,progress=0;
- const trips=[[[48,-241],[70,-241]], [[-100,-2782],[-94,-2799]],places.slice(0,4),[[-19,41],[60,-239],[134,-152]]];
+ const trips=[[[48,-241],[70,-241]], [[-100,-2782],[-94,-2799]],places.slice(0,4),[[-19,41],[60,-239],[134,-152]],[[-19,41],[60,-239],[-100,-2782]]];
+ const ribbonGeo=new T.BufferGeometry();
+ const ribbon=new T.Line(ribbonGeo,new T.LineBasicMaterial({color:0x22e9d9,transparent:true,opacity:0.85}));
+ ribbon.frustumCulled=false;ribbon.visible=false;scene.add(ribbon);
  const L=(a,b)=>prefs.hi?b:a;
  function list(){
   const term=$('find').value.trim().toLowerCase().replace('goverdhan','govardhan');
@@ -71,23 +77,27 @@ function makeJourney(){
   });
   if(!$('results').children.length)$('results').textContent=L('No matches','कोई परिणाम नहीं');
  }
- function cancel(){activity=destination=-1;stage=progress=0;path=[];anchor=[];updated=-10;$('guide').hidden=true}
+ function cancel(){activity=destination=-1;stage=progress=0;path=[];anchor=[];updated=-10;$('guide').hidden=true;ribbon.visible=false}
  function start(id){
-  cancel();if(city.inJob)city.start();jump([1,2,0][id]);activity=id;closePanel();
+  cancel();if(city.inJob)city.start();jump([1,2,0,0,0][id]);activity=id;closePanel();
  }
  function tick(){
   const goal=activity>=0?trips[activity][stage]:places[destination]||city.goal;
   $('guide').hidden=!goal;
   if(!goal)return;
   const dist=hypot(x-goal[0],z-goal[1]),mode=driving||ride;
-  const activityName=[L('Ghat walk','घाट भ्रमण'),L('Platform walk','प्लेटफ़ॉर्म भ्रमण'),L('Town tour','नगर यात्रा'),L('Mandir circuit','मंदिर यात्रा')][activity];
-  if(activity>=0&&dist<5&&(activity===2||!mode)){
-   if(++stage>=trips[activity].length){city.say(activityName+L(' complete',' पूरा'));cancel();return}
+  const activityName=[L('Ghat walk','घाट भ्रमण'),L('Platform walk','प्लेटफ़ॉर्म भ्रमण'),L('Town tour','नगर यात्रा'),L('Mandir circuit','मंदिर यात्रा'),L('Passenger taxi','यात्री सवारी')][activity];
+  if(activity>=0&&dist<(activity===4?10:5)&&(activity===2||activity===4||!mode)){
+   if(++stage>=trips[activity].length){if(activity===4)city.cash+=300;city.say(activityName+L(' complete',' पूरा')+(activity===4?' · + ₹300':''));cancel();return}
    return;
   }
   if(destination>=0&&dist<9){city.say(L('Arrived','पहुँच गए'));cancel();return}
   if(goal!==anchor||lastMode!==mode||clock-updated>1.25||clock<updated){
    anchor=goal;lastMode=mode;updated=clock;path=route([x,z],goal,mode);
+   if(path.length>=2){
+    const pts=path.map(([px,pz])=>new T.Vector3(px,(typeof relief==='function'?relief(px,pz):0)+0.22,pz));
+    ribbonGeo.setFromPoints(pts);ribbon.visible=true;
+   }else ribbon.visible=false;
   }
   const last=path.at(-1);
   let text=activity>=0?activityName+' '+(stage+1)+'/'+trips[activity].length:destination>=0?goal[prefs.hi?3:2]:L('Delivery','डिलीवरी');

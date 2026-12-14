@@ -826,9 +826,14 @@ for (const [x, z, a, b, l, w] of roads) {
 // Directional road signboards near Daan Ghati
 label('परिक्रमा मार्ग →', -29, 2.8, 34, 4.4, 0.35, '#195d32', '#ffffff', 'मानसी गंगा 250 m ↑');
 
-// Manasi Ganga Ghats
+// Manasi Ganga Ghats + Evening Diya Clusters & Floating Marigolds
 for (let i = 0; i < 10; i++) {
   part(60, 0.05 + i * 0.12, -259 + i * 1.45, 42, 0.2, 1.5, 0xe1aa77, 0, cube, null, 'stone');
+}
+for (let d = -16; d <= 16; d += 8) {
+  const diya = new T.Mesh(new T.CylinderGeometry(0.16, 0.1, 0.09, 8), lampGlowMat);
+  diya.position.set(60 + d, 0.2, -259.6);
+  scene.add(diya);
 }
 for (const x of [44, 76]) {
   for (const i of [-2, 2]) part(x + i, 3, -246, 0.5, 4, 0.5, 0xfad69c, 0, cyl, null, 'stone');
@@ -879,10 +884,15 @@ for (let i = -5; i <= 5; i++) {
   part(x, 4, z, 6, 0.25, 16, 0x3a7794, -0.529);
   if (i % 2 === 0) part(x + 1.2, 0.65, z - 0.7, 1.8, 0.45, 0.6, 0x8f5630, -0.529); // platform bench
 }
-// Railway signal mast at station end
+// Railway signal mast at station end + Foot-Overbridge (FOB)
 part(-56, 3.2, -2922, 0.26, 6.4, 0.26, 0x70757a, 0, cyl, null, 'metal');
 part(-56, 5.6, -2922, 0.55, 1.25, 0.4, 0x1b1e22, -0.53, cube, null, 'metal');
 part(-56, 5.85, -2922.15, 0.24, 0.24, 0.12, 0x24d65a, -0.53, leaf);
+// GDO Foot-Overbridge spanning tracks
+part(-92, 5.6, -2805, 22, 0.35, 3.2, 0x7a858d, -0.529, cube, null, 'metal');
+for (const s of [-1, 1]) {
+  part(-92 + s * 9.5 * cos(0.529), 2.8, -2805 + s * 9.5 * sin(0.529), 0.5, 5.6, 0.5, 0x565e64, -0.529, cube, null, 'metal');
+}
 
 label('गोवर्धन', -95, 2.15, -2797, 5.8, -.53, '#fec542', '#241903', 'GOVERDHAN  •  GDO');
 for (let side of [-1,1]) part(-95+side*2.3,1.55,-2797+side*1.35,.14,3.1,.14,0x33363d);
@@ -963,7 +973,7 @@ body(0, 0.96, -0.77, 0.54, 0.57, 0.29, 0xe54b29, cube, bike);
 body(0, 1, -0.94, 0.32, 0.23, 0.06, 0xffdd90, cube, bike);
 
 
-let x, z, yaw, ride = false, velocity = 0, keys = {}, big = false, drag = false, clock = 0, muted = false, ac, motor, motorHarm, railSound, visited = new Set(), checkpoint = 0;
+let x, z, yaw, ride = false, velocity = 0, keys = {}, big = false, drag = false, clock = 0, muted = false, ac, motor, motorHarm, windGain, railSound, visited = new Set(), checkpoint = 0;
 
 // Spawn 0: On MDR143W facing Shri Daan Ghati Mandir Torana Gate
 const spots = [
@@ -1013,9 +1023,28 @@ function audio() {
   motor = tone(55, 'triangle');
   motorHarm = tone(110, 'sawtooth');
   railSound = tone(85, 'triangle');
+  // Subtle speed-dependent tyre/wind noise
+  const nBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+  const nData = nBuf.getChannelData(0);
+  for (let i = 0; i < nData.length; i++) nData[i] = Math.random() * 2 - 1;
+  const nSrc = ac.createBufferSource(); nSrc.buffer = nBuf; nSrc.loop = true;
+  const nFilter = ac.createBiquadFilter(); nFilter.type = 'bandpass'; nFilter.frequency.value = 320;
+  windGain = ac.createGain(); windGain.gain.value = 0;
+  nSrc.connect(nFilter).connect(windGain).connect(master); nSrc.start();
 }
 
 $('paint').onclick = () => { if (driving) city.cyclePaint(); $('paint').blur(); };
+$('vehBtn').onclick = () => { if (driving) city.cycleVehicle(); $('vehBtn').blur(); };
+let photoFilterIdx = 0, photoFovOverride = null;
+const photoFilters = ['', 'warm', 'vintage'], photoLabels = ['Normal', 'Warm Braj', 'Vintage'];
+$('photoFilter').onclick = () => {
+  document.body.classList.remove('warm', 'vintage');
+  photoFilterIdx = (photoFilterIdx + 1) % 3;
+  if (photoFilters[photoFilterIdx]) document.body.classList.add(photoFilters[photoFilterIdx]);
+  $('photoFilter').textContent = 'Filter: ' + photoLabels[photoFilterIdx];
+  $('photoFilter').blur();
+};
+$('photoFov').oninput = e => { photoFovOverride = Number(e.target.value); };
 
 onkeydown = e => {
   audio();
@@ -1026,6 +1055,9 @@ onkeydown = e => {
   if (code === 'KeyC') cockpit.toggle();
   if (code === 'KeyK') cockpit.repair();
   if (code === 'KeyU' && driving) city.cyclePaint();
+  if (code === 'KeyG' && driving) city.cycleVehicle();
+  if (code === 'KeyQ' && driving) city.setSignal(-1);
+  if (code === 'KeyZ' && driving) city.setSignal(1);
   if (code === 'KeyP') {prefs.hidden=!prefs.hidden;$('hidden').checked=prefs.hidden;applyPrefs();}
   if (code === 'KeyF' && checkpoint<3) city.mount();
   if (code === 'KeyX' && driving) city.impact.cancel();
@@ -1087,6 +1119,7 @@ function radar() {
   draw([[0, -11], [7, 8], [0, 5], [-7, 8]], '#fff');
 }
 
+let suspY = 0, suspVel = 0;
 let prev = performance.now(), last = -1;
 const frameTimes = [];
 initSettings();
@@ -1130,8 +1163,11 @@ function frame(now) {
   }
   height+=relief(x,z)+rise;
   if(driving&&!city.impact.damage.flipped){
-    city.player.position.y=relief(x,z)+rise;
-    city.player.userData.shell.rotation.x+=rise*.48*sin(clock*14);
+    const targetY = relief(x, z) + rise;
+    suspVel += ((targetY - suspY) * 110 - suspVel * 14) * dt;
+    suspY += suspVel * dt;
+    city.player.position.y = city.hatchMesh.position.y = city.erickMesh.position.y = suspY;
+    city.player.userData.shell.rotation.x += rise * 0.48 * sin(clock * 14);
   }
   hero.position.set(x, height + (ride ? 0.19 : 0), z);
   bike.position.set(x, height, z);
@@ -1157,10 +1193,12 @@ function frame(now) {
   city.impact.trainContact(trainSpeed);
   if (ac) {
     master.gain.setTargetAtTime(muted?0:prefs.volume,ac.currentTime,.02);
-    motor[0].frequency.value = (driving?40:52) + abs(velocity) * (driving?2.6:4);
-    motor[1].setTargetAtTime(((driving && city.impact.health) || ride) && !muted ? 0.042 : 0, ac.currentTime, 0.05);
-    motorHarm[0].frequency.value = motor[0].frequency.value * 2;
-    motorHarm[1].setTargetAtTime(((driving && city.impact.health) || ride) && !muted ? 0.011 : 0, ac.currentTime, 0.05);
+    const isErick = driving && city.vehicleType === 2;
+    motor[0].frequency.value = isErick ? 160 + abs(velocity) * 14 : (driving?40:52) + abs(velocity) * (driving?2.6:4);
+    motor[1].setTargetAtTime(((driving && city.impact.health) || ride) && !muted ? (isErick ? 0.018 : 0.042) : 0, ac.currentTime, 0.05);
+    motorHarm[0].frequency.value = motor[0].frequency.value * (isErick ? 1.5 : 2);
+    motorHarm[1].setTargetAtTime(((driving && city.impact.health) || ride) && !muted ? (isErick ? 0.008 : 0.011) : 0, ac.currentTime, 0.05);
+    if (windGain) windGain.gain.setTargetAtTime(((driving || ride) && !muted) ? min(0.035, abs(velocity) * 0.0009) : 0, ac.currentTime, 0.06);
     let near = Infinity;
     for (let i = 0; i < 6; i++) near = min(near, hypot(x - train.position.x + sin(railAngle) * 20 * i, z - train.position.z - cos(railAngle) * 20 * i));
     railSound[1].setTargetAtTime(muted || dist === 0 ? 0 : max(0, 1 - near / 100) * 0.06, ac.currentTime, 0.04);
@@ -1171,7 +1209,7 @@ function frame(now) {
   if(!drag && abs(velocity)>1) orbit*=Math.exp(-dt*5);
   city.handling.display(dt);
   const slide=driving?city.handling.slip:0;
-  const speedFov=cockpit.active?74:62+(driving?min(10,abs(velocity)*.14):0);
+  const speedFov=prefs.hidden&&photoFovOverride?photoFovOverride:cockpit.active?74:62+(driving?min(10,abs(velocity)*.14):0);
   if(abs(cam.fov-speedFov)>.025){cam.fov+=(speedFov-cam.fov)*(1-Math.exp(-dt*4));cam.updateProjectionMatrix()}
   const viewYaw=yaw+orbit-slide*.78;
   const desired = cameraZoom*(driving ? 8.6+abs(slide)*1.7 : ride ? 6.4 : 5.7);
@@ -1185,7 +1223,10 @@ function frame(now) {
     }
   }
   hero.visible=!driving && range>1.05;
-  city.player.visible=!driving || range>2.5;
+  const carVis = !driving || range > 2.5;
+  city.player.visible = carVis && city.vehicleType === 0;
+  city.hatchMesh.visible = carVis && city.vehicleType === 1;
+  city.erickMesh.visible = carVis && city.vehicleType === 2;
 
   bike.visible=ride && range>1.05;
   cam.position.set(x-sin(viewYaw)*range,height+1.65+(driving?2.65:ride?1.6:1.1)*cameraZoom*range/desired,z+cos(viewYaw)*range);

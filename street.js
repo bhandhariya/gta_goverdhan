@@ -30,6 +30,20 @@ function createStreet(){
   plate.position.set(0,.02,.146);player.userData.bumpers[1].add(plate);
   const brake=new T.Mesh(new T.BoxGeometry(1.25,.064,.06),new T.MeshBasicMaterial({color:0xff3424}));
   brake.position.set(0,.853,2.17);player.userData.shell.add(brake);
+  const revMat=new T.MeshBasicMaterial({color:0xffffff});
+  const revL=new T.Mesh(new T.BoxGeometry(.22,.09,.05),revMat),revR=revL.clone();
+  revL.position.set(-.62,.76,2.18);revR.position.set(.62,.76,2.18);
+  const indLMat=new T.MeshBasicMaterial({color:0xffa014}),indRMat=new T.MeshBasicMaterial({color:0xffa014});
+  const indLF=new T.Mesh(new T.BoxGeometry(.18,.09,.05),indLMat),indLB=indLF.clone();
+  const indRF=new T.Mesh(new T.BoxGeometry(.18,.09,.05),indRMat),indRB=indRF.clone();
+  indLF.position.set(-.82,.74,-2.16);indLB.position.set(-.82,.76,2.18);
+  indRF.position.set(.82,.74,-2.16);indRB.position.set(.82,.76,2.18);
+  revL.visible=revR.visible=indLF.visible=indLB.visible=indRF.visible=indRB.visible=false;
+  player.userData.shell.add(revL,revR,indLF,indLB,indRF,indRB);
+  // Alternate driveable vehicle bodies: Compact Hatchback & E-Rickshaw
+  const erickMesh=streetVehicle(model,0);erickMesh.visible=false;
+  const hatchMesh=car(0x2284a8);hatchMesh.scale.set(.92,.98,.86);hatchMesh.visible=false;
+  let vehicleType=0,signal=0;
   const headMat=new T.MeshBasicMaterial({color:0xfff6d4});
   const headL=new T.Mesh(new T.BoxGeometry(.3,.12,.06),headMat),headR=headL.clone();
   headL.position.set(-.64,.74,-2.16);headR.position.set(.64,.74,-2.16);
@@ -123,11 +137,13 @@ function createStreet(){
       if(i%2===0)o.children[0].rotation.x=-max(0,cos(phase+(i>1?PI:0)))*.77*amount;
     });
   }
-  // Pavement patrols plus pedestrians along the ghat and platform.
-  for(let i=0;i<64;i++){
+  // Pavement patrols plus pedestrians along Daan Ghati, ghat and platform.
+  for(let i=0;i<72;i++){
     const [u,v,r]=i<46?sample(lengths[10]+(i%23-11)*10+(i<23?0:4),i<23?4.42:-4.42):
-      i<55?[42+(i-46)*4.6,-241+(i%2)*2.1,PI/2]:[-99+(i-59)*5,-2796-(i-59)*8.55,.529];
-    people.push({...walker(i),u,v,r,t:i*2.7,speed:.16+.043*(i%5),span:i<46?5:3});
+      i<55?[42+(i-46)*4.6,-241+(i%2)*2.1,PI/2]:
+      i<64?[-99+(i-59)*5,-2796-(i-59)*8.55,.529]:
+      [-26+(i-64)*3.1,26+(i-64)*1.3,0.36];
+    people.push({...walker(i),u,v,r,t:i*2.7,speed:.16+.043*(i%5),span:i<46?5:2.5});
   }
   const ring=new T.Mesh(new T.RingGeometry(3.3,3.7,64),new T.MeshBasicMaterial({color:0xffca32,side:T.DoubleSide}));
   ring.rotation.x=-PI/2;
@@ -138,7 +154,13 @@ function createStreet(){
   function say(text){notice=text;until=time+2.5}
   const impact=makeImpact(player,say);
   const handling=createHandling();
-  function park(){player.position.set(-15,0,34);player.rotation.y=-2.03;player.visible=true;brake.visible=false}
+  function park(){
+    player.position.set(-15,0,34);player.rotation.y=-2.03;
+    player.visible=vehicleType===0;hatchMesh.visible=vehicleType===1;erickMesh.visible=vehicleType===2;
+    hatchMesh.position.copy(player.position);hatchMesh.rotation.copy(player.rotation);
+    erickMesh.position.copy(player.position);erickMesh.rotation.y=player.rotation.y+PI;
+    brake.visible=false;
+  }
   function reset(){
     for(const a of traffic){
       a.impact?.repair();a.stopped=false;
@@ -192,13 +214,28 @@ function createStreet(){
     player.userData.shell.children[0].material.color.setHex(col);
     say(L('Paint updated','रंग बदला गया'));
   }
+  function cycleVehicle(){
+    vehicleType=(vehicleType+1)%3;
+    const namesV=[L('Braj Sedan','ब्रज सेडान'),L('Compact Hatch','कॉम्पैक्ट हैच'),L('E-Rickshaw','ई-रिक्शा')];
+    player.visible=vehicleType===0;
+    hatchMesh.visible=vehicleType===1;
+    erickMesh.visible=vehicleType===2;
+    if(vehicleType===2&&cockpit.active)cockpit.toggle();
+    say(namesV[vehicleType]);
+  }
+  function setSignal(s){signal=signal===s?0:s}
   function nearActor(X,Z){
     return people.some(({root:o})=>o.visible&&hypot(X-o.position.x,Z-o.position.z)<1.21)||
       traffic.some(({obj:o})=>o.visible&&hypot(X-o.position.x,Z-o.position.z)<2.15);
   }
   function drive(dt,turn,gas){
     const {angle,path,brake:braking}=handling.evolve(dt,turn,gas,impact);
+    if(vehicleType===2&&abs(velocity)>12.5)velocity=Math.sign(velocity)*12.5;
     brake.visible=braking;
+    revL.visible=revR.visible=velocity<-0.2;
+    const blink=signal!==0&&sin(time*14)>0;
+    indLF.visible=indLB.visible=signal===-1&&blink;
+    indRF.visible=indRB.visible=signal===1&&blink;
     steer=turn;
     let collision=false;
     const steps=max(1,Math.ceil(abs(velocity)*dt/.38));
@@ -251,6 +288,8 @@ function createStreet(){
       x=X;z=Z;yaw=angle;
     }
     player.position.x=x;player.position.z=z;player.rotation.y=-yaw;
+    hatchMesh.position.copy(player.position);hatchMesh.rotation.copy(player.rotation);
+    erickMesh.position.set(x,player.position.y,z);erickMesh.rotation.y=-yaw+PI;
     handling.finish(dt,player,collision);
   }
   function update(dt){
@@ -300,7 +339,10 @@ function createStreet(){
       };
       const yielding=people.some(p=>p.root.visible&&forward(p.root,7,1.65));
       const queue=traffic.filter(b=>b!==agent&&!b.test&&b.dir===dir&&forward(b.obj,15,1.8));
-      const halt=noMotor(u,v)||yielding||(ahead>0&&ahead<8&&lateral<2.25)||queue.some(b=>forward(b.obj,6,1.8))||crossing.stop(u,v);
+      const slowAhead=queue.some(b=>b.stopped||(b.local&&!agent.local));
+      agent.shift=((agent.shift||0)+(((slowAhead?1:0)-(agent.shift||0))*min(1,dt*2.5)));
+      if(agent.shift>0.05)u+=cos(r)*dir*1.45*agent.shift,v-=sin(r)*dir*1.45*agent.shift;
+      const halt=noMotor(u,v)||yielding||(ahead>0&&ahead<8&&lateral<2.25)||queue.some(b=>forward(b.obj,6,1.8)&&!b.local)||crossing.stop(u,v);
       agent.wait=halt?(agent.wait||0)+dt:0;
       if(agent.wait>=10||queue.filter(b=>b.wait>0).length>=2){
         agent.dir=-dir;agent.wait=0;
@@ -339,5 +381,5 @@ function createStreet(){
     }
     if(!driving){ctx.fillStyle='#fb7829';ctx.fillRect(player.position.x-3/m,player.position.z-3/m,6/m,6/m)}
   }
-  return {get cash(){return money},set cash(v){money=v;done=v>0},get inJob(){return step>=0},get goal(){return goals[step]},reset,mount,start,horn,cyclePaint,drive,update,overlay,say,player,walker,gait,impact,traffic,handling};
+  return {get cash(){return money},set cash(v){money=v;done=v>0},get inJob(){return step>=0},get goal(){return goals[step]},get vehicleType(){return vehicleType},reset,mount,start,horn,cyclePaint,cycleVehicle,setSignal,drive,update,overlay,say,player,hatchMesh,erickMesh,walker,gait,impact,traffic,handling};
 }

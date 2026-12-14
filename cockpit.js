@@ -15,12 +15,15 @@ function createCockpit(){
   function position(h){
     if(!driving||city.impact.damage.flipped)selected=false;
     if(active!==selected){
-      active=selected;city.player.visible=!active;
+      active=selected;
+      city.player.visible=!active&&city.vehicleType===0;
+      city.hatchMesh.visible=!active&&city.vehicleType===1;
+      city.erickMesh.visible=!active&&city.vehicleType===2;
       document.body.classList.toggle('inside',active);
       $('camera').textContent=active?'C · Chase':'C · Cockpit';
     }
     if(!active)return;
-    city.player.visible=false;
+    city.player.visible=city.hatchMesh.visible=city.erickMesh.visible=false;
     // Right-hand driver eye, looking along the chassis rather than its velocity.
     const a=yaw+Math.max(-.65,Math.min(.65,orbit));
     cam.position.set(x+.38*cos(yaw),h+1.28,z+.38*sin(yaw));
@@ -118,6 +121,13 @@ function buildInterior(){
     const o=part(new T.CylinderGeometry(r,r+5,17,64),mat,0,0,z);o.rotation.x=Math.PI/2;o.scale.z=.79;
   }
   hub(106,31,metal);hub(101,35,leather);hub(28,47,metal);hub(23,49,leather);
+  // 3D rearview mirror & indicator stalk
+  const mirror=part(new T.BoxGeometry(220,44,18),new T.MeshStandardMaterial({color:0x1b222a,roughness:.4}),0,390,90);
+  mirror.position.set(0,390,90);
+  const mirrorGlass=new T.Mesh(new T.PlaneGeometry(204,34),new T.MeshBasicMaterial({color:0x7aa4be}));
+  mirrorGlass.position.set(0,0,10);mirror.add(mirrorGlass);
+  const stalk=new T.Mesh(new T.BoxGeometry(110,14,14),leather);
+  stalk.position.set(-145,-355,60);room.add(stalk);
   for(const sign of [-1,1])part(new T.BoxGeometry(22,5,2),metal,sign*8,0,60).rotation.z=sign*.65;
   let last='';
   return (speed,steer)=>{
