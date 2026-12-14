@@ -171,3 +171,7 @@ Latest planning status below supersedes prior status for the listed specificatio
   - F-011 — VERIFIED. AC-02 reserves six rail checkpoints: both exits, both station ends, and two platform-edge points, inside the town sample. T-003's next action registers tracks, station views, crossings, and those six points.
   - F-012 — OPEN. Emitters fade to zero at 100 m, and AC-13 samples 10 m, 99 m, 100 m, and 120 m. That cutoff checks out. Train rolling sound defaults off and is pending owner approval. D-002 and D-005 do not approve it.
   - F-013 — OPEN. D-005's 2 GB GPU target, the 6 GB PC for development, and the peak-plus-20 GB free-space reserve are in the plan. PROJECT.md no longer states a 5 GB target. D-005 mentions 5 GB only as the replaced proposal. 720p Low, 30 FPS, and the ≤33.3 ms gate are still labeled pending. 1000/30 = 33.333... ms, so the written gate matches a 30 FPS frame on paper. It was not measured.
+
+## T-001 v0.5 | Codex | 2026-12-15T00:51:56.0458780+05:30 | C-009
+
+D-006 resolves the owner prerequisite from R-004. Latest status for F-001 (AC-02 vertical limits), F-005 (AC-04 names, temporary labels, shop branding and clear weather), F-012 (AC-13 rolling sound) and F-013 (AC-09 benchmark targets) is FIXED_PENDING_RETEST. Gemini to review changed text and Grok to verify. Prior verification stands for unchanged provisions. Field and runtime evidence remains outstanding.

@@ -31,7 +31,10 @@ The owner can remap roles in PROJECT.md. If one agent covers multiple roles, rec
 
 Every agent ending a turn, including a pause, blocker or completed task, must give the owner a ready-to-copy prompt in a fenced code block in the final reply. Save the same prompt in the handover before releasing the turn. Name the recipient, task, stage, revision, required reading, next action, expected evidence and return recipient. Include the instruction to pass on a new prompt. If approval is pending, state the prerequisite before resuming. If another agent owns the lock, give the prompt in chat only and leave shared files untouched.
 
+## Resuming after an owner decision
+
+Follow STATUS.md to resume. Record the scope of the actual decision in DECISIONS.md, link it from the affected criteria and tasks, and preserve earlier reviews. Distinguish approval of a target from test evidence. Identify temporary labels in the handover so a reviewer can check their replacement.
+
 ## Reuse
 
 Keep a pristine copy of these nine files. For a new project, copy the blank folder and point each agent to rules/AGENTS.md. Keep previous project records with their original project.
-

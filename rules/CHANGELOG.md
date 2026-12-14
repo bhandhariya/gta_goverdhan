@@ -38,3 +38,5 @@ Record reversals as new entries. Distinguish workspace changes from releases.
 - Affected files or deliverables — `rules/REVIEW.md`, `rules/TESTING.md`, `rules/TASKS.md`, `rules/CHANGELOG.md`, `rules/COMMUNICATION.md`, `rules/STATUS.md`
 - Compatibility, migration or rollback notes if relevant — PROJECT.md remains v0.4. Rollback is removal of R-004, V-010..V-012, C-008, and H-009.
 - Related test, review and decision IDs — V-010, V-011, V-012, R-004, D-005, H-009
+
+- C-009 | 2026-12-15T00:52:15.7282575+05:30 | Codex | T-001 v0.5 | Documentation — Updated all nine rules files for D-006 and H-011. Added reusable decision guidance, revised requirements and tasks, recorded V-013 and queued four findings for re-review. No build changes.

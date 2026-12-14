@@ -4,21 +4,21 @@ One row per task. Keep IDs stable, starting at T-001. Link each task to [project
 
 | ID | Outcome | Criteria | Dependencies | Assignee | State | Evidence / findings | Next action |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T-001 | Write requirements and roadmap | AC-00 | — | Codex | IN_PROGRESS | C-001, V-001, C-002, V-002, V-003, R-001, V-004, V-005, V-006, R-002, C-005, V-007, H-006, C-006, V-008, H-007, R-003, V-009, C-007, V-010, V-011, V-012, R-004, C-008 | Obtain owner decisions for the open items in R-004 before READY_FOR_OWNER. Do not treat pending proposals as approved |
+| T-001 | Write requirements and roadmap | AC-00 | — | Gemini | IN_REVIEW | C-001, V-001, C-002, V-002, V-003, R-001, V-004, V-005, V-006, R-002, C-005, V-007, H-006, C-006, V-008, H-007, R-003, V-009, C-007, V-010, V-011, V-012, R-004, C-008, H-010, D-006, C-009, V-013, H-011 | Re-review v0.5 against D-006 and R-004, then hand to Grok |
 | T-002 | Include GDO, station road and both rail exits. Define town polygon, pilot endpoints and exits | AC-01 | T-001 | Codex | PENDING | — | Publish numbered sectors and dated overlay. Exclude deferred circuit work |
 | T-003 | Inventory railway geometry, station photos and crossings in evidence and rights register | AC-01, AC-04, AC-11 | T-002 | Codex | PENDING | — | Register tracks, station views, crossings, roads, facades and spot heights. Reserve six rail checkpoints and request missing views |
 | T-004 | Evaluate engine support for 2 GB GPUs and the 6 GB development PC | AC-09, AC-10 | T-002 | Codex | PENDING | — | Compare visual baseline, tier budgets, streaming, licensing and disk headroom. Record owner decision before setup |
-| T-005 | Create reproducible project and metric map importer | AC-02 | T-003, T-004 | Codex | PENDING | — | Test double precision EPSG:32643, origin shifts, seams, scale and elevation datum |
+| T-005 | Create reproducible project and metric map importer | AC-02 | T-003, T-004 | Codex | PENDING | — | Test double precision EPSG:32643, origin shifts, seams, scale, elevation datum and D-006 vertical limits |
 | T-006 | Build pilot streets in simple geometry | AC-02, AC-03 | T-005 | Codex | PENDING | — | Overlay junctions, widths, ghats and collision. Resolve survey discrepancies |
 | T-007 | Add walking, camera and recovery | AC-05 | T-006 | Codex | PENDING | — | Walk pilot in both directions and test narrow lanes |
 | T-008 | Add compact car and travel restrictions | AC-05 | T-007 | Codex | PENDING | — | Test driving, parking, entry, exit and blocked approaches |
-| T-009 | Recreate pilot facades and sightlines | AC-04 | T-008 | Codex | PENDING | — | Verify real place names and budget all three asset tiers and present matched views and unassisted local walkthrough for owner review |
+| T-009 | Recreate pilot facades and sightlines | AC-04 | T-008 | Codex | PENDING | — | Verify real place and building names, track temporary labels, budget all tiers and show matched clear-weather views plus an unassisted local walkthrough for owner review |
 | T-010 | Build bilingual map and route guidance | AC-06 | T-009 | Codex | PENDING | — | Compare both travel modes and rerouting against reference paths |
 | T-011 | Build GDO station, platforms and mapped tracks during town expansion | AC-11, AC-01, AC-02, AC-03, AC-04 | T-010 | Codex | PENDING | — | Include ridge. Require AC-01 through AC-04 per town sector and AC-11 for rail before T-013 and T-016 |
 | T-012 | Deferred Parikrama circuits for a future release | AC-01, AC-02, AC-03, AC-04, AC-06 | T-011 | Codex | PENDING | — | Wait for future scope activation before surveying loops |
-| T-013 | Add running trains, crossing traffic, street activity, lighting and vehicle-only audio | AC-07, AC-12, AC-13 | T-011 | Codex | PENDING | — | Test train stops, lane caps, yielding, track recovery, mute and 100 m cutoff |
+| T-013 | Add running trains, crossing traffic, street activity, lighting and vehicle-only audio | AC-07, AC-12, AC-13 | T-011 | Codex | PENDING | — | Test clear daylight and evening, rolling sound on by default, train stops, lane caps, yielding, track recovery, mute and 100 m cutoff |
 | T-014 | Implement parcel activity, settings and local saves | AC-08 | T-013 | Codex | PENDING | — | Test backup recovery, presets, language changes and mission restart |
-| T-015 | Benchmark market and train runs on a physical 2 GB GPU and separately on the 6 GB PC | AC-09, AC-02, AC-04 | T-014 | Codex | PENDING | — | Tune streaming and detail levels, repeat benchmarks and compare geometry |
+| T-015 | Benchmark market and train runs on a physical 2 GB GPU and separately on the 6 GB PC | AC-09, AC-02, AC-04 | T-014 | Codex | PENDING | — | Check D-006 at 720p Low, 30 FPS and p95 ≤33.3 ms in both runs. Compare geometry |
 | T-016 | Package release candidate and verify all criteria | AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07, AC-08, AC-09, AC-10, AC-11, AC-12, AC-13 | T-015 | Codex | PENDING | — | Clean install, independent regression, close findings and submit for owner acceptance |
 
 ## Milestones and review

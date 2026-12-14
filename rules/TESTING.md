@@ -85,3 +85,5 @@ Append every run separately, including failures. Retest fixes on the updated ver
 - Actual result, exit code if applicable and sanitized evidence — AC-01 still needs an approved polygon, reference date, rights, and gap register. AC-02 and AC-11 need the reserved checkpoints and measured routes. AC-03 and AC-04 need the surveyed network, photos, and owner visual confirmation. AC-05 through AC-08, AC-10, and AC-12 need a playable build. AC-09 needs repeated runs on a physical 2 GB GPU. AC-13 needs an audio build. The 33.3 ms figure was not timed.
 - Result — SKIPPED
 - Related finding, limitation or reason a check could not run — Field data, a build, and benchmarks are outside this document check. F-001, F-005, F-012, and F-013 stay open for the owner.
+
+- V-013 | 2026-12-15T00:52:15.7282575+05:30 | Codex | T-001 v0.5 | AC-00 | PASS — PowerShell verified 16 contiguous task IDs, all 14 criterion IDs in the brief and board, D-006 limits, weather, building names, rolling sound and performance text. Checked for stale approval wording. AC-01 through AC-13 remain untested in the world or build. Gemini and Grok to review independently.

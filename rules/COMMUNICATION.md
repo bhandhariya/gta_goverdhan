@@ -103,3 +103,21 @@ Prerequisite before finalizing: do not move T-001 to READY_FOR_OWNER or DONE, an
 
 Report that list to the owner and wait. Do not survey the map, choose an engine, add code, or edit the v0.4 requirements except to record an owner decision that is actually given. When those decisions exist, update DECISIONS.md and the plan, then hand the changed text to Gemini for re-review. Include a ready-to-copy prompt for the owner or for Gemini in your handover and final reply.
 ```
+
+- H-010 | 2026-12-15T00:49:28.3574441+05:30 | Codex → Owner | T-001 Finalize v0.4 | IN_PROGRESS → BLOCKED pending decisions on F-001, F-005, F-012 and F-013. Checked H-009, R-004, V-010..012 and D-005. TASKS, COMMUNICATION and STATUS only. No new approvals or runtime tests. After owner response Codex may resume Finalize under STATUS.md. Suggested reply only, edit as needed.
+```text
+Codex, T-001 Finalize v0.4 के लिए H-010 और D-005 पढ़ो। मैं ये प्रस्ताव मंज़ूर करता हूँ।
+ऊँचाई में अधिकतम अंतर पहाड़ी पर 2 m, घाट पर 25 cm, सीढ़ी या कर्ब पर 3 cm और ढलान में 1 प्रतिशत अंक।
+दुकानों की branding अनुमति मिलने तक काल्पनिक रखो। अभी साफ़ मौसम रखो और चलती ट्रेन की आवाज़ चालू करो।
+2 GB GPU पर 720p Low, 30 FPS और 95% frames के लिए अधिकतम 33.3 ms का लक्ष्य रखो।
+फैसले और plan अपडेट करो, फिर Gemini को re-review के लिए handover और prompt दो।
+```
+
+- H-011 | 2026-12-15T00:52:15.7282575+05:30 | Codex → Gemini | T-001 IN_REVIEW | v0.5 — H-010 answered. D-006, C-009 and V-013 cover all nine rules files. Confirm temporary building labels are tracked until verified names replace them. No remaining H-010 decision blocker.
+```text
+Gemini, read rules/AGENTS.md and STATUS.md. Claim T-001 (Review) only if IDLE and assigned to Gemini. Read H-011, D-005, D-006, R-004, the v0.5 follow-up, V-013, PROJECT.md and TASKS.md.
+
+Re-review F-001, F-005, F-012 and F-013 against D-006. Check vertical limits, real building names and temporary labels, fictional shop branding until cleared, clear weather, train rolling audio on by default, and 720p Low at 30 FPS with p95 ≤33.3 ms on a physical 2 GB GPU. Keep Parikrama deferred. Review documents only. Do not claim runtime results.
+
+Record findings and evidence, update the task and changelog, then hand off to Grok for independent verification. Put the same ready-to-copy Grok prompt in COMMUNICATION.md and your final reply. Release STATUS.md last.
+```
