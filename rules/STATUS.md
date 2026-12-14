@@ -6,11 +6,11 @@ This is a manual coordination record. Keep one current block. History belongs in
 
 - State — IDLE
 - Active agent — None
-- Task — P-008
+- Task — P-009
 - Stage — Playtest
 - Next agent — Owner
-- Last updated — 2026-12-15T02:33:00+05:30
-- Blocker or recovery note — None. Wave 1 (P-008) complete (C-021, V-025). Ready for owner playtest and GitHub Pages push.
+- Last updated — 2026-12-15T02:37:00+05:30
+- Blocker or recovery note — None. Wave 2 (P-009) complete (C-022, V-026). Ready for owner playtest and GitHub Pages push.
 
 ## Claim and release
 

@@ -50,4 +50,5 @@ Assignee means current or initial responsible agent. For each row follow Codex b
 - P-006 | READY_FOR_OWNER | V-023, C-019 | Playtest solo upgrades: U paint, H horn, F3 FPS/p95 profiler, Esc 10-place turn-by-turn nav & Mandir circuit, Evening lamps/headlights, Giriraj ridge, and Reset Save.
 - P-007 | READY_FOR_OWNER | V-024, C-020 | Playtest G vehicle switch, Q/Z signals, 3D nav ribbon, Passenger taxi, Photo Mode filters/FOV, GDO FOB, and deploy to GitHub Pages.
 - P-008 | READY_FOR_OWNER | V-025, C-021 | Playtest Photo PNG/Sun/Vignette, L high-beam, T hazards, Backspace recovery, F1 help, Export/Import Save, Touch UI, and push main for GitHub Pages deploy.
+- P-009 | READY_FOR_OWNER | V-026, C-022 | Playtest Wave 2: 3D cockpit, custom hatchback, Morning/Noon/Evening lighting, free-fly Photo Mode, side-street AI traffic, and shopkeepers.
 - P-006 | READY_FOR_OWNER | V-023 C-019 | Cockpit, repair and boost playtest.

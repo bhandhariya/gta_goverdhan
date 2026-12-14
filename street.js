@@ -20,7 +20,7 @@ function createStreet(){
     for(const [k,a] of [['position',pos],['normal',norm],['color',rgb]])geo.setAttribute(k,new T.Float32BufferAttribute(a,3));
     const obj=new T.Mesh(geo,material);obj.castShadow=obj.receiveShadow=true;return obj;
   }
-  const {car,ball}=makeStreetModels(model);
+  const {car,hatch,ball}=makeStreetModels(model);
   const player=car(0xf05a1e);
   const tag=document.createElement('canvas');tag.width=256;tag.height=56;
   const ink=tag.getContext('2d');ink.fillStyle='#fff4cb';ink.fillRect(0,0,256,56);
@@ -42,7 +42,7 @@ function createStreet(){
   player.userData.shell.add(revL,revR,indLF,indLB,indRF,indRB);
   // Alternate driveable vehicle bodies: Compact Hatchback & E-Rickshaw
   const erickMesh=streetVehicle(model,0);erickMesh.visible=false;
-  const hatchMesh=car(0x2284a8);hatchMesh.scale.set(.92,.98,.86);hatchMesh.visible=false;
+  const hatchMesh=hatch(0x2284a8);hatchMesh.visible=false;
   let vehicleType=0,signal=0,signalYaw=0,highBeam=false;
   const headMat=new T.MeshBasicMaterial({color:0xfff6d4});
   const headL=new T.Mesh(new T.BoxGeometry(.3,.12,.06),headMat),headR=headL.clone();
@@ -63,6 +63,13 @@ function createStreet(){
   }
   const traffic=Array.from({length:14},(_,i)=>({obj:car([0xf2ece1,0x33849b,0x434858,0xc53c32,0xf4ba32][i%5]),d:(lengths[10]+(i%7)*total/7+(i<7?46:23))%total,dir:i<7?1:-1}));
   for(let i=0;i<6;i++)traffic.push({local:true,obj:streetVehicle(model,i%3),d:(lengths[10]+i*153+14)%total,dir:i%2?-1:1,pace:[5,3.4,6][i%3]});
+  // Multi-street AI on secondary/tertiary town lanes
+  const sideLanes=network.lanes.filter(a=>['tertiary','residential'].includes(a.type)&&a.p.length>=2&&hypot(a.p[0][0],a.p[0][1])<650);
+  for(let i=0;i<Math.min(5,sideLanes.length);i++){
+    const pts=sideLanes[(i*7)%sideLanes.length].p;
+    let len=0;for(let k=1;k<pts.length;k++)len+=hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);
+    if(len>15)traffic.push({side:pts,sideLen:len,obj:i%2?streetVehicle(model,0):car([0xe8dfc8,0x4c7c94,0xc86438][i%3]),d:len*.3,dir:1,pace:5.5});
+  }
   // A stationary car on the optional proving ground, never on the town map.
   for(let i=0;i<4;i++)traffic.push({rail:true,obj:car(i%2?0xe9bf5a:0xf4f1e9),d:32+40*(i%2),dir:i<2?-1:1});
   const target={obj:car(0x168299),test:true};
@@ -144,6 +151,15 @@ function createStreet(){
       i<64?[-99+(i-59)*5,-2796-(i-59)*8.55,.529]:
       [-26+(i-64)*3.1,26+(i-64)*1.3,0.36];
     people.push({...walker(i),u,v,r,t:i*2.7,speed:.16+.043*(i%5),span:i<46?5:2.5});
+  }
+  // Idle shopkeeper NPCs at Daan Ghati bazaar counters
+  const keepers=[];
+  for(const [sx,sz] of shops){
+    if(hypot(sx,sz)<115&&keepers.length<6){
+      const k=walker(keepers.length+20);
+      k.root.position.set(sx,0,sz);k.root.rotation.y=atan2(-sx,-sz);
+      keepers.push(k);
+    }
   }
   const ring=new T.Mesh(new T.RingGeometry(3.3,3.7,64),new T.MeshBasicMaterial({color:0xffca32,side:T.DoubleSide}));
   ring.rotation.x=-PI/2;
@@ -321,6 +337,24 @@ function createStreet(){
         continue;
       }
       if(agent.test)continue;
+      if(agent.side){
+        const pts=agent.side;let rem=agent.d,u=pts[0][0],v=pts[0][1],r=0;
+        for(let k=1;k<pts.length;k++){
+          const sl=hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);
+          if(rem<=sl||k===pts.length-1){
+            const t=sl?max(0,min(1,rem/sl)):0;
+            u=pts[k-1][0]+(pts[k][0]-pts[k-1][0])*t;v=pts[k-1][1]+(pts[k][1]-pts[k-1][1])*t;
+            r=atan2(pts[k][0]-pts[k-1][0],-(pts[k][1]-pts[k-1][1]));break;
+          }
+          rem-=sl;
+        }
+        if(hypot(x-u,z-v)>6&&!crossing.stop(u,v)){
+          agent.d+=dir*dt*agent.pace;
+          if(agent.d>=agent.sideLen||agent.d<=0){agent.dir*=-1;agent.d=max(.1,min(agent.sideLen-.1,agent.d))}
+        }
+        obj.position.set(u,relief(u,v),v);obj.rotation.y=-r+(dir<0?PI:0);obj.visible=hypot(x-u,z-v)<160;
+        continue;
+      }
       if(agent.rail){
         const r=.16,head=agent.d+dir*dt*6;
         const queue=traffic.some(b=>b.rail&&b.dir===dir&&dir*(b.d-agent.d)>0&&abs(b.d-agent.d)<7);
@@ -374,6 +408,10 @@ function createStreet(){
       root.rotation.y=-r+(cos(t)<0?PI:0);
       gait(limbs,t*22,abs(cos(t)));
     }
+    for(const k of keepers){
+      k.root.visible=hypot(x-k.root.position.x,z-k.root.position.z)<90;
+      if(k.root.visible)gait(k.limbs,time*1.5,.12);
+    }
     if(step>=0){
       const [u,v]=goals[step];ring.position.set(u,.075,v);beacon.position.set(u,3.4+.32*sin(time*4),v);
       if(driving&&hypot(x-u,z-v)<6&&(step<goals.length-1||abs(velocity)<1)){
@@ -393,5 +431,5 @@ function createStreet(){
     }
     if(!driving){ctx.fillStyle='#fb7829';ctx.fillRect(player.position.x-3/m,player.position.z-3/m,6/m,6/m)}
   }
-  return {get cash(){return money},set cash(v){money=v;done=v>0},get inJob(){return step>=0},get goal(){return goals[step]},get vehicleType(){return vehicleType},reset,mount,start,horn,cyclePaint,cycleVehicle,setSignal,toggleBeam,recoverRoad,drive,update,overlay,say,player,hatchMesh,erickMesh,walker,gait,impact,traffic,handling};
+  return {get cash(){return money},set cash(v){money=v;done=v>0},get inJob(){return step>=0},get goal(){return goals[step]},get vehicleType(){return vehicleType},get signal(){return signal},reset,mount,start,horn,cyclePaint,cycleVehicle,setSignal,toggleBeam,recoverRoad,drive,update,overlay,say,player,hatchMesh,erickMesh,walker,gait,impact,traffic,handling};
 }

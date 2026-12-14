@@ -121,11 +121,25 @@ function buildInterior(){
     const o=part(new T.CylinderGeometry(r,r+5,17,64),mat,0,0,z);o.rotation.x=Math.PI/2;o.scale.z=.79;
   }
   hub(106,31,metal);hub(101,35,leather);hub(28,47,metal);hub(23,49,leather);
-  // 3D rearview mirror & indicator stalk
-  const mirror=part(new T.BoxGeometry(220,44,18),new T.MeshStandardMaterial({color:0x1b222a,roughness:.4}),0,390,90);
-  mirror.position.set(0,390,90);
+  // 3D rearview mirror, side mirrors, A-pillars, wipers, console & indicator stalk
+  const mirror=new T.Mesh(new T.BoxGeometry(220,44,18),new T.MeshStandardMaterial({color:0x1b222a,roughness:.4}));
+  mirror.position.set(0,390,90);room.add(mirror);
   const mirrorGlass=new T.Mesh(new T.PlaneGeometry(204,34),new T.MeshBasicMaterial({color:0x7aa4be}));
   mirrorGlass.position.set(0,0,10);mirror.add(mirrorGlass);
+  for(const s of [-1,1]){
+    const sm=new T.Mesh(new T.BoxGeometry(118,68,20),leather);
+    sm.position.set(s*740,-45,85);room.add(sm);
+    const sg=new T.Mesh(new T.PlaneGeometry(102,54),new T.MeshBasicMaterial({color:0x6e98b2}));
+    sg.position.set(0,0,11);sm.add(sg);
+    const pillar=new T.Mesh(new T.BoxGeometry(36,620,24),leather);
+    pillar.position.set(s*715,175,70);pillar.rotation.z=s*.28;room.add(pillar);
+    const wiper=new T.Mesh(new T.BoxGeometry(260,8,6),metal);
+    wiper.position.set(s*240-120,-82,75);wiper.rotation.z=.09;room.add(wiper);
+  }
+  const consoleBox=new T.Mesh(new T.BoxGeometry(210,160,120),leather);
+  consoleBox.position.set(0,-380,40);room.add(consoleBox);
+  const shifter=new T.Mesh(new T.CylinderGeometry(16,12,72,12),metal);
+  shifter.position.set(0,-285,65);shifter.rotation.x=.22;room.add(shifter);
   const stalk=new T.Mesh(new T.BoxGeometry(110,14,14),leather);
   stalk.position.set(-145,-355,60);room.add(stalk);
   for(const sign of [-1,1])part(new T.BoxGeometry(22,5,2),metal,sign*8,0,60).rotation.z=sign*.65;
@@ -135,10 +149,14 @@ function buildInterior(){
     if(eye.right!==half){eye.right=half;eye.left=-half;eye.updateProjectionMatrix()}
     dash.mesh.scale.x=Math.max(1,half/1280);
     wheel.rotation.z=-steer*1.18;
+    const sig=city.signal||0;
+    stalk.rotation.z=sig===-1?.22:sig===1?-.22:0;
     const gear=velocity<-.1?'R':speed?'D'+Math.min(6,1+Math.floor(speed/51)):'N';
-    const key=[gear,speed,city.impact.health].join("/");
+    const key=[gear,speed,city.impact.health,sig,keys.Space?1:0].join("/");
     if(last!==key){
       last=key;d.clearRect(0,0,520,226);d.textAlign='center';
+      if(sig){d.fillStyle='#ffa61a';d.beginPath();d.arc(sig===-1?45:475,26,8,0,Math.PI*2);d.fill()}
+      if(keys.Space||keys.KeyX){d.fillStyle='#ff3b2e';d.beginPath();d.arc(260,24,7,0,Math.PI*2);d.fill()}
       dial(120,Math.min(8,.85+(speed%51)*.115+speed*.005),8,1,'×1000 rpm');
       dial(400,speed,320,40,'km/h');
       d.fillStyle='#ff9844';d.font='bold 24px Arial';d.fillText(gear,260,62);

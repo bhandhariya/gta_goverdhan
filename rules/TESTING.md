@@ -140,3 +140,12 @@ Append every run separately, including failures. Retest fixes on the updated ver
 - Actual result, exit code if applicable and sanitized evidence — Exit 0 (`All 12 JS/CJS syntax checks passed and all 15 script paths verified`).
 - Result — PASS
 - Related finding, limitation or reason a check could not run — Static syntax/path verification only; browser playtest, physical 2 GB GPU benchmark (`AC-09`), real facade photos, and field GPS/DEM surveys remain for Owner / later tasks.
+
+
+- V-026 | 2026-12-15T02:37:00+05:30 | Gemini | P-009 | D-007 (Solo)
+- Tested revision or snapshot and environment — `index.html`, `cockpit.js`, `models.js`, `street.js`, `settings.js`, `play.js`. Windows PowerShell 5.1, Node.js.
+- Command or numbered steps, inputs and prerequisites — Ran `node --check` on all 12 JS/CJS files and verified all 15 `<script src>` paths in `index.html`.
+- Expected result — Zero syntax errors and zero broken asset references.
+- Actual result, exit code if applicable and sanitized evidence — Exit 0 (`All 12 JS/CJS syntax checks passed and all 15 script paths verified`).
+- Result — PASS
+- Related finding, limitation or reason a check could not run — Static syntax/path verification only; browser WebGL2 playtest awaits Owner.

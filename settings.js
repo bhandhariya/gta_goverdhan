@@ -1,4 +1,4 @@
-const prefs={hi:false,quality:0,evening:false,volume:.7,zoom:100,hidden:false,perf:false,bindings:{}};
+const prefs={hi:false,quality:0,timeOfDay:1,evening:false,volume:.7,zoom:100,hidden:false,perf:false,bindings:{}};
 let master,journey,lastSave=0;
 const actions=['KeyW','KeyS','KeyA','KeyD','Space','KeyX','KeyF','KeyE','KeyH','KeyJ','KeyM','KeyR','KeyB','KeyC','KeyK','KeyV','KeyP','ShiftLeft'];
 const names=['Accelerate','Reverse','Left','Right','Brake','Drift','Car','Bike','Horn','Delivery','Map','Reset','Target speed','Camera','Repair','Mute','Hide HUD','Boost'];
@@ -32,12 +32,15 @@ function resume(){
  if(driving){city.player.position.set(x,0,z);city.player.rotation.y=-yaw}
 }
 function applyPrefs(){
- const evening=prefs.evening;
- sun.color.setHex(evening?0xff995d:0xffeedb);sun.intensity=evening?1.32:2.15;hemi.intensity=evening?.83:1.65;
- scene.fog.color.setHex(evening?0xe49777:0xead6b9);
+ const tod=prefs.timeOfDay??(prefs.evening?2:1);
+ prefs.evening=tod===2;
+ const sunCols=[0xffd6a0,0xffeedb,0xff995d],sunInts=[1.85,2.25,1.32],hemiInts=[1.35,1.65,.83],fogCols=[0xf2dcc0,0xead6b9,0xe49777];
+ const skyPal=[[0x6aa6db,0xb8dcf0,0xf8e2c2],[0x4b8fd4,0x9fd0ea,0xf4dfc2],[0x272544,0x935377,0xffb065]][tod];
+ sun.color.setHex(sunCols[tod]);sun.intensity=sunInts[tod];hemi.intensity=hemiInts[tod];
+ scene.fog.color.setHex(fogCols[tod]);
  scene.fog.density=[.005,.0037,.0032][prefs.quality];
- ['topColor','midColor','botColor'].forEach((k,i)=>skyMat.uniforms[k].value.setHex((evening?[0x272544,0x935377,0xffb065]:[0x4b8fd4,0x9fd0ea,0xf4dfc2])[i]));
- if(typeof lampGlowMat!=='undefined')lampGlowMat.emissiveIntensity=evening?1.8:0;
+ ['topColor','midColor','botColor'].forEach((k,i)=>skyMat.uniforms[k].value.setHex(skyPal[i]));
+ if(typeof lampGlowMat!=='undefined')lampGlowMat.emissiveIntensity=prefs.evening?1.8:0;
  renderer.shadowMap.enabled=prefs.quality>0;resize();
  document.documentElement.lang=L('en','hi');
  document.body.classList.toggle('photo',prefs.hidden);
@@ -64,11 +67,12 @@ function panelOpen(){
 }
 function initSettings(){
  journey=makeJourney();resume();
- for(const id of ['hi','evening','quality','zoom','volume','hidden','mute','perfMode']){
+ for(const id of ['hi','timeOfDay','quality','zoom','volume','hidden','mute','perfMode']){
   const el=$(id),v=id==='mute'?muted:id==='perfMode'?prefs.perf:prefs[id];
   if(typeof v==='boolean')el.checked=v;else el.value=v;
   el.oninput=()=>{
    if(id==='mute')muted=el.checked;else if(id==='perfMode')prefs.perf=el.checked;else prefs[id]=el.type==='checkbox'?el.checked:Number(el.value);
+   if(id==='timeOfDay')prefs.evening=prefs.timeOfDay===2;
    applyPrefs();saveGame();
   };
  }
@@ -111,12 +115,21 @@ function initSettings(){
  },true);
  applyPrefs();
 }
+const HUD_HI={
+ 'BOOST ON':'बूस्ट चालू','BOOST OFF':'बूस्ट बंद','STOP BOOST':'बूस्ट रोकें','BOOSTING':'बूस्ट चालू','BOOST':'बूस्ट',
+ 'WRECKED':'क्षतिग्रस्त','CAR':'कार','ON FOOT':'पैदल','Bazaar delivery':'बाज़ार डिलीवरी','Repeat delivery':'दोबारा डिलीवरी',
+ 'Delivery complete':'डिलीवरी पूरी','Delivery cancelled':'डिलीवरी रद्द','DELIVERY':'डिलीवरी','Cancel':'रद्द','Stop':'रुकें',
+ 'REPAIRED':'मरम्मत पूरी','DRIFT':'ड्रिफ्ट','HANDBRAKE':'हैंडब्रेक','BEST':'सर्वश्रेष्ठ','SKID':'फिसलन','IMPACT':'टक्कर',
+ 'You':'आप','Other':'दूसरा','km/h':'किमी/घं','to reset':'रीसेट','to brake':'ब्रेक'
+};
+const HUD_RX=new RegExp(Object.keys(HUD_HI).sort((a,b)=>b.length-a.length).join('|'),'g');
 function translateHud(){
  const camButton=$('camera');
  camButton.textContent=keyLabel('KeyC')+' · '+(cockpit.active?L('Chase','बाहर'):L('Cockpit','अंदर'));
  $('repair').textContent=keyLabel('KeyK')+' · '+L('Repair','मरम्मत');
  $('paint').textContent='U · '+L('Paint','रंग');
  $('vehBtn').textContent='G · '+L('Vehicle','वाहन');
+ $('photoSnap').textContent=L('Save PNG','फ़ोटो सेव');
  $('perf').hidden=!prefs.perf;
  const labels=journey.places;
  if(checkpoint<3){
@@ -124,14 +137,12 @@ function translateHud(){
   $('place').textContent=i<0?L('Govardhan','गोवर्धन'):labels[i][prefs.hi?3:2];
  }else $('place').textContent=L(['Speed test','Crash test','Drift arena'],['गति परीक्षण','टक्कर परीक्षण','ड्रिफ्ट मैदान'])[checkpoint-3];
  $('hud').textContent=(driving?L('Car','कार'):ride?L('Bike','बाइक'):L('Walk','पैदल'))+' · '+visited.size+'/3 · '+(muted?L('Muted','आवाज़ बंद'):L('Sound on','आवाज़ चालू'));
- if(checkpoint<3)$('tip').textContent=checkpoint===2?L('GDO · Platform','गोवर्धन · प्लेटफ़ॉर्म'):L('Esc · Places, activities & settings','Esc · स्थान, गतिविधियाँ और सेटिंग');
+ if(checkpoint<3)$('tip').textContent=checkpoint===2?L('GDO · Platform','गोवर्धन · प्लेटफ़ॉर्म'):L('Esc · Places, activities & settings · F1 Help','Esc · स्थान, गतिविधियाँ और सेटिंग · F1 मदद');
  else $('tip').textContent=L('Choose speed · BOOST · Brake ','गति चुनें · बूस्ट · ब्रेक ')+keyLabel('Space');
  $('boostHint').textContent=city.impact.health?keyLabel('ShiftLeft')+' + '+keyLabel('KeyW')+' · '+L('Boost','बूस्ट'):keyLabel('KeyK')+' · '+L('Repair','मरम्मत');
  if(!prefs.hi)return;
- const table={'BOOST ON':'बूस्ट चालू','BOOST OFF':'बूस्ट बंद','STOP BOOST':'बूस्ट रोकें','BOOSTING':'बूस्ट चालू','BOOST':'बूस्ट','WRECKED':'क्षतिग्रस्त','CAR':'कार','ON FOOT':'पैदल','Bazaar delivery':'बाज़ार डिलीवरी','Repeat delivery':'दोबारा डिलीवरी','Delivery complete':'डिलीवरी पूरी','Delivery cancelled':'डिलीवरी रद्द','DELIVERY':'डिलीवरी','Cancel':'रद्द','Stop':'रुकें','REPAIRED':'मरम्मत पूरी','DRIFT':'ड्रिफ्ट','HANDBRAKE':'हैंडब्रेक','BEST':'सर्वश्रेष्ठ','SKID':'फिसलन','IMPACT':'टक्कर','You':'आप','Other':'दूसरा','km/h':'किमी/घं','to reset':'रीसेट','to brake':'ब्रेक'};
  for(const id of ['job','condition','speed','boost','drift']){
-  const el=$(id);let str=el.textContent;
-  for(const [a,b] of Object.entries(table))str=str.replaceAll(a,b);
+  const el=$(id),str=el.textContent.replace(HUD_RX,m=>HUD_HI[m]);
   if(str!==el.textContent)el.textContent=str;
  }
 }

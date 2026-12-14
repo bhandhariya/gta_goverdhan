@@ -1042,6 +1042,17 @@ function audio() {
 
 $('paint').onclick = () => { if (driving) city.cyclePaint(); $('paint').blur(); };
 $('vehBtn').onclick = () => { if (driving) city.cycleVehicle(); $('vehBtn').blur(); };
+let freeCam = { active: false, x: 0, y: 4, z: 0, yaw: 0, pitch: 0 };
+const togglePhotoMode = () => {
+  prefs.hidden = !prefs.hidden;
+  $('hidden').checked = prefs.hidden;
+  freeCam.active = prefs.hidden;
+  if (freeCam.active) {
+    freeCam.x = cam.position.x; freeCam.y = cam.position.y; freeCam.z = cam.position.z;
+    freeCam.yaw = yaw; freeCam.pitch = -0.12;
+  }
+  applyPrefs();
+};
 let photoFilterIdx = 0, photoFovOverride = null, sunAngleOverride = null;
 const photoFilters = ['', 'warm', 'vintage'], photoLabels = ['Normal', 'Warm Braj', 'Vintage'];
 $('photoFilter').onclick = () => {
@@ -1083,7 +1094,7 @@ onkeydown = e => {
   if (code === 'KeyT' && driving) city.setSignal(2);
   if (code === 'KeyL' && driving) city.toggleBeam();
   if (e.code === 'Backspace') { e.preventDefault(); city.recoverRoad(); }
-  if (code === 'KeyP') {prefs.hidden=!prefs.hidden;$('hidden').checked=prefs.hidden;applyPrefs();}
+  if (code === 'KeyP') togglePhotoMode();
   if (code === 'KeyF' && checkpoint<3) city.mount();
   if (code === 'KeyX' && driving) city.impact.cancel();
   if (code === 'KeyB' && driving) city.impact.cycle();
@@ -1100,7 +1111,7 @@ onblur = () => { city.impact.cancel(); keys = {}; drag = false; ac?.suspend(); }
 onfocus = () => ac?.resume();
 $('game').onpointerdown = () => { audio(); drag = true; };
 onpointerup = () => drag = false;
-onpointermove = e => { if(!drag)return; if(driving)orbit+=e.movementX*.006;else yaw+=e.movementX*.006; };
+onpointermove = e => { if(!drag)return; if(freeCam.active){freeCam.yaw+=e.movementX*.005;freeCam.pitch=max(-1.2,min(1.2,freeCam.pitch-e.movementY*.005));return} if(driving)orbit+=e.movementX*.006;else yaw+=e.movementX*.006; };
 document.querySelectorAll('#touchPad button').forEach(b => {
   const k = b.dataset.k;
   b.addEventListener('pointerdown', e => { e.preventDefault(); audio(); keys[k] = true; });
@@ -1171,6 +1182,7 @@ function frame(now) {
   crossing.update(dist,dt);
   const key = (a, b) => Number(!!(keys[a] || keys[b]));
   city.update(dt);
+  if(!freeCam.active){
   if(driving){
     city.drive(dt,key('KeyD','ArrowRight')-key('KeyA','ArrowLeft'),key('KeyW','ArrowUp')-key('KeyS','ArrowDown'));
   }else{
@@ -1183,6 +1195,7 @@ function frame(now) {
   if ((dx||dz)&&!blocked(x + dx, z)) x += dx;
   if ((dx||dz)&&!blocked(x, z + dz)) z += dz;
 
+  }
   }
   let height = town.platforms.some(p => inside(x, z, p)) ? 0.29 : 0;
   if (town.danGhati && inside(x, z, town.danGhati)) height = 0.46;
@@ -1266,9 +1279,21 @@ function frame(now) {
   city.erickMesh.visible = carVis && city.vehicleType === 2;
 
   bike.visible=ride && range>1.05;
-  cam.position.set(x-sin(viewYaw)*range,height+1.65+(driving?2.65:ride?1.6:1.1)*cameraZoom*range/desired,z+cos(viewYaw)*range);
-  const aim=driving?max(.35,5*cameraZoom-2.7*min(1,abs(orbit))):5;
-  cam.lookAt(x+sin(viewYaw)*aim,height+(driving?1.05:checkpoint===0 && hypot(x+19,z-41)<17?2.45:1.43),z-cos(viewYaw)*aim);
+  if (freeCam.active) {
+    const fSpd = (keys.ShiftLeft ? 28 : 12) * dt;
+    const fFwd = key('KeyW', 'ArrowUp') - key('KeyS', 'ArrowDown');
+    const fStr = key('KeyD', 'ArrowRight') - key('KeyA', 'ArrowLeft');
+    const fUp = (keys.KeyE ? 1 : 0) - (keys.KeyQ ? 1 : 0);
+    freeCam.x += (sin(freeCam.yaw) * fFwd + cos(freeCam.yaw) * fStr) * fSpd;
+    freeCam.z += (-cos(freeCam.yaw) * fFwd + sin(freeCam.yaw) * fStr) * fSpd;
+    freeCam.y = max(0.5, freeCam.y + fUp * fSpd);
+    cam.position.set(freeCam.x, freeCam.y, freeCam.z);
+    cam.lookAt(freeCam.x + sin(freeCam.yaw) * cos(freeCam.pitch), freeCam.y + sin(freeCam.pitch), freeCam.z - cos(freeCam.yaw) * cos(freeCam.pitch));
+  } else {
+    cam.position.set(x-sin(viewYaw)*range,height+1.65+(driving?2.65:ride?1.6:1.1)*cameraZoom*range/desired,z+cos(viewYaw)*range);
+    const aim=driving?max(.35,5*cameraZoom-2.7*min(1,abs(orbit))):5;
+    cam.lookAt(x+sin(viewYaw)*aim,height+(driving?1.05:checkpoint===0 && hypot(x+19,z-41)<17?2.45:1.43),z-cos(viewYaw)*aim);
+  }
   cockpit.position(height);
   city.impact.tick(dt);
   skyDome.position.copy(cam.position);

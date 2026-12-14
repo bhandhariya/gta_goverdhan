@@ -88,3 +88,11 @@ Record reversals as new entries. Distinguish workspace changes from releases.
 - Affected files or deliverables — `.github/workflows/pages.yml`, `index.html`, `play.js`, `street.js`, `settings.js`, `rules/TESTING.md`, `rules/CHANGELOG.md`, `rules/TASKS.md`, `rules/COMMUNICATION.md`, `rules/STATUS.md`
 - Compatibility, migration or rollback notes if relevant — Preserves all existing controls and save schema (`govardhan.drive.v1`).
 - Related test, review and decision IDs — D-007, V-025, H-023
+
+
+- C-022 | 2026-12-15T02:37:00+05:30 | Gemini | P-009 | Wave 2 upgrade
+- Category — Added / Changed
+- Summary and reason — Upgraded `cockpit.js` with 3D A-pillars, side mirrors, wipers, center console/shifter, animated signal stalk, and dashboard warning dots; added custom `hatch()` 3D lofted mesh in `models.js`; added Morning/Noon/Evening lighting selector in `index.html` & `settings.js`; added `P` free-fly Photo Mode (`W/A/S/D/Q/E` + mouse); added multi-street AI vehicles on `network.lanes` tertiary/residential streets and 6 shopkeeper NPCs in `street.js`; and refactored `translateHud()` with sorted regex matching (`HUD_RX`).
+- Affected files or deliverables — `index.html`, `cockpit.js`, `models.js`, `street.js`, `settings.js`, `play.js`, `rules/TESTING.md`, `rules/CHANGELOG.md`, `rules/TASKS.md`, `rules/COMMUNICATION.md`, `rules/STATUS.md`
+- Compatibility, migration or rollback notes if relevant — Preserves existing `govardhan.drive.v1` saves (`timeOfDay` falls back to `evening` if absent).
+- Related test, review and decision IDs — D-007, V-026, H-024

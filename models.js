@@ -120,5 +120,25 @@ function makeStreetModels(model){
     }
     root.userData.tyres=tyres;root.userData.shell=shell;scene.add(root);return root;
   }
-  return {car,ball};
+  function hatch(paint){
+    const root=new T.Group(),shell=new T.Group();root.add(shell);
+    const bodyMat=new T.MeshStandardMaterial({color:paint,roughness:.24,metalness:.22,envMap:env,envMapIntensity:.85});
+    const glassMat=new T.MeshStandardMaterial({color:0x1b2f3d,roughness:.09,metalness:.3,envMap:env,envMapIntensity:1.1});
+    const hBody=loft([[-1.85,.62,.38,.78],[-1.72,.85,.3,.92],[-1.1,.88,.28,1.02],[.7,.88,.28,1.05],[1.55,.85,.3,.98],[1.78,.72,.38,.86]],
+      (z,w,l,h)=>[[-w*.85,l],[w*.85,l],[w,l+.12],[w,h-.12],[w*.85,h],[-w*.85,h],[-w,h-.12],[-w,l+.12]]);
+    const hCabin=loft([[-1.02,.78,1.0,1.04],[-.55,.8,1.02,1.46],[.85,.8,1.04,1.48],[1.42,.74,1.0,1.06]],
+      (z,w,l,h)=>[[-w,l],[w,l],[w*.86,h],[-w*.86,h]]);
+    const m1=new T.Mesh(hBody,bodyMat),m2=new T.Mesh(hCabin,glassMat);
+    const spoiler=new T.Mesh(new T.BoxGeometry(1.42,.08,.24),bodyMat);spoiler.position.set(0,1.49,1.25);
+    const bumperF=new T.Mesh(new T.BoxGeometry(1.66,.22,.16),new T.MeshStandardMaterial({color:rubber,roughness:.7}));
+    bumperF.position.set(0,.42,-1.86);
+    const bumperR=bumperF.clone();bumperR.position.z=1.78;
+    shell.add(m1,m2,spoiler,bumperF,bumperR);
+    shell.children.forEach(o=>o.castShadow=o.receiveShadow=true);
+    for(const s of [-1,1])for(const k of [-1,1]){
+      const t=wheel.clone();t.scale.setScalar(.92);t.position.set(s*.8,0.34,k*1.18);root.add(t);
+    }
+    root.rotation.order='YXZ';scene.add(root);return root;
+  }
+  return {car,hatch,ball};
 }
