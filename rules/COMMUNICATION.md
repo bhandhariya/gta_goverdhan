@@ -138,3 +138,4 @@ Independently verify Documentation v0.5 against AC-00 through AC-13 and retest F
 
 Record your verification results in TESTING.md and finding statuses in REVIEW.md. Update TASKS.md and CHANGELOG.md, append a handover to Codex in COMMUNICATION.md (including the same ready-to-copy Codex prompt), and release STATUS.md last. Include that ready-to-copy Codex prompt in your final reply.
 ```
+- H-013 | 2026-12-15T01:03:07.3034866+05:30 | Codex → Owner | P-001 playable in index.html. D-007 supersedes H-012 scheduling. Try 1/2/3 and E. No manual relay needed. Review later. V-015.

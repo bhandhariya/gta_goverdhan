@@ -95,3 +95,6 @@ Apply approved targets under D-005 and D-006. Other proposed numerical tolerance
 ## Delivery and verification
 
 Use the workspace root for development. Record setup, build, run and test commands in the project README when the engine is selected. Keep evidence by task and revision under evidence/ and index sanitized results in [Testing](TESTING.md). Deliver a Windows build if confirmed, source, map import instructions, attribution, comparison pack and known limitations. No release or spending without owner authorization.
+
+## First playable P-001 | D-007
+Open [Play 01](../index.html). Visit three locations, walk, switch to bike mode and watch the train. See [controls and limitations](../README.md). Release requirements remain unchanged.

@@ -4,7 +4,7 @@ One row per task. Keep IDs stable, starting at T-001. Link each task to [project
 
 | ID | Outcome | Criteria | Dependencies | Assignee | State | Evidence / findings | Next action |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T-001 | Write requirements and roadmap | AC-00 | — | Grok | VERIFYING | C-001, V-001, C-002, V-002, V-003, R-001, V-004, V-005, V-006, R-002, C-005, V-007, H-006, C-006, V-008, H-007, R-003, V-009, C-007, V-010, V-011, V-012, R-004, C-008, H-010, D-006, C-009, V-013, H-011, R-005, V-014, C-010 | Independently verify v0.5 (F-001, F-005, F-012, F-013 against D-006) and hand off to Codex |
+| T-001 | Requirements v0.5 | AC-00 | — | Grok | PENDING | H-012, D-007 | Review deferred until after demo. Prior history in CHANGELOG.md |
 | T-002 | Include GDO, station road and both rail exits. Define town polygon, pilot endpoints and exits | AC-01 | T-001 | Codex | PENDING | — | Publish numbered sectors and dated overlay. Exclude deferred circuit work |
 | T-003 | Inventory railway geometry, station photos and crossings in evidence and rights register | AC-01, AC-04, AC-11 | T-002 | Codex | PENDING | — | Register tracks, station views, crossings, roads, facades and spot heights. Reserve six rail checkpoints and request missing views |
 | T-004 | Evaluate engine support for 2 GB GPUs and the 6 GB development PC | AC-09, AC-10 | T-002 | Codex | PENDING | — | Compare visual baseline, tier budgets, streaming, licensing and disk headroom. Record owner decision before setup |
@@ -20,6 +20,10 @@ One row per task. Keep IDs stable, starting at T-001. Link each task to [project
 | T-014 | Implement parcel activity, settings and local saves | AC-08 | T-013 | Codex | PENDING | — | Test backup recovery, presets, language changes and mission restart |
 | T-015 | Benchmark market and train runs on a physical 2 GB GPU and separately on the 6 GB PC | AC-09, AC-02, AC-04 | T-014 | Codex | PENDING | — | Check D-006 at 720p Low, 30 FPS and p95 ≤33.3 ms in both runs. Compare geometry |
 | T-016 | Package release candidate and verify all criteria | AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07, AC-08, AC-09, AC-10, AC-11, AC-12, AC-13 | T-015 | Codex | PENDING | — | Clean install, independent regression, close findings and submit for owner acceptance |
+
+## Playable prototype | D-007
+
+P-001 | Owner playtest | READY_FOR_OWNER | V-015 | Open index.html and try all three locations. Standalone demo outside the release dependency chain. Resume from feedback.
 
 ## Milestones and review
 

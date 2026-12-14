@@ -8,6 +8,10 @@ Start here on every turn. Paths are relative to this folder. The owner supplies 
 2. Read [Tasks](TASKS.md), the latest [Handover](COMMUNICATION.md), relevant [Decisions](DECISIONS.md), [Reviews](REVIEW.md), [Tests](TESTING.md) and [Changes](CHANGELOG.md).
 3. Follow the claim procedure in STATUS.md before editing anything. Only the active agent may edit shared files or run commands that change shared state.
 
+## Prototype first
+
+When requested by the owner, build and smoke-test a reversible local demo immediately. Show it with controls before agent review. No mandatory agent relay or copy-paste prompt for an owner playtest. Defer review until requested. Preserve findings and release checks. This takes precedence over the default sequence and dependency gates for prototypes only.
+
 ## Default roles
 
 | Stage | Default agent | Deliverable |
@@ -29,7 +33,7 @@ The owner can remap roles in PROJECT.md. If one agent covers multiple roles, rec
 
 ## Mandatory next-agent prompt
 
-Every agent ending a turn, including a pause, blocker or completed task, must give the owner a ready-to-copy prompt in a fenced code block in the final reply. Save the same prompt in the handover before releasing the turn. Name the recipient, task, stage, revision, required reading, next action, expected evidence and return recipient. Include the instruction to pass on a new prompt. If approval is pending, state the prerequisite before resuming. If another agent owns the lock, give the prompt in chat only and leave shared files untouched.
+Except for owner playtests, every agent ending a turn, including a pause, blocker or completed task, must give the owner a ready-to-copy prompt in a fenced code block in the final reply. Save the same prompt in the handover before releasing the turn. Name the recipient, task, stage, revision, required reading, next action, expected evidence and return recipient. Include the instruction to pass on a new prompt. If approval is pending, state the prerequisite before resuming. If another agent owns the lock, give the prompt in chat only and leave shared files untouched.
 
 ## Resuming after an owner decision
 

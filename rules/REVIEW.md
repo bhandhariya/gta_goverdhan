@@ -187,3 +187,4 @@ D-006 resolves the owner prerequisite from R-004. Latest status for F-001 (AC-02
   - F-005 — `FIXED_PENDING_RETEST`. D-006 approves verified real building names (with temporary prototype labels tracked by building ID and replaced before final sign-off), fictional shop branding until cleared, and clear weather only (`PROJECT.md` §"Visual and production baseline", `AC-04`, `T-009`, `T-013`, `AGENTS.md`).
   - F-012 — `FIXED_PENDING_RETEST`. D-006 approves train rolling sound on by default under vehicle audio following the vehicle slider, fading to zero at 100 m (`PROJECT.md` §"Reference PC and sound", `AC-13`, `T-013`).
   - F-013 — `FIXED_PENDING_RETEST`. D-006 approves 720p Low, 30 FPS average or better, and p95 <=33.3 ms on physical 2 GB VRAM hardware (with the 6 GB PC for development), and `AC-09` / `T-015` reflect these targets without stale pending wording.
+- P-001 | D-007 — Owner deferred review. See README.md for limitations. No findings closed.
