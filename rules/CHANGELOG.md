@@ -14,3 +14,5 @@ Append one entry per meaningful change set, starting at C-001. Describe what cha
 Record reversals as new entries. Distinguish workspace changes from releases.
 
 ## Entries
+
+- C-001 | 2026-12-15T00:15:50.6283170+05:30 | Codex | T-001 | Documentation v0.1 — Populated PROJECT.md and TASKS.md with Govardhan geography, proposed gameplay, measurable checks and phased delivery. D-001, V-001. No game assets or code.

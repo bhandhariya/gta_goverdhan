@@ -5,6 +5,32 @@ One row per task. Keep IDs stable, starting at T-001. Link each task to [project
 | ID | Outcome | Criteria | Dependencies | Assignee | State | Evidence / findings | Next action |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 
+| T-001 | Write requirements and roadmap | AC-00 | — | Gemini | IN_REVIEW | C-001, V-001 | Check coverage and assumptions, then hand to Grok |
+| T-002 | Define town polygon, pilot endpoints, circuit variants and exits | AC-01 | T-001 | Codex | PENDING | — | Present dated overlay and scope choices to owner |
+| T-003 | Build evidence and rights register | AC-01, AC-04 | T-002 | Codex | PENDING | — | Inventory roads and facades, reserve independent checkpoints, list missing photos |
+| T-004 | Select engine and target PC | AC-09, AC-10 | T-002 | Codex | PENDING | — | Compare terrain streaming, tools, licensing and hardware. Record owner decision before setup |
+| T-005 | Create reproducible project and metric map importer | AC-02 | T-003, T-004 | Codex | PENDING | — | Document commands, test coordinate round trip and scale |
+| T-006 | Build pilot streets in simple geometry | AC-02, AC-03 | T-005 | Codex | PENDING | — | Overlay junctions, widths, ghats and collision. Resolve survey discrepancies |
+| T-007 | Add walking, camera and recovery | AC-05 | T-006 | Codex | PENDING | — | Walk pilot in both directions and test narrow lanes |
+| T-008 | Add compact car and travel restrictions | AC-05 | T-007 | Codex | PENDING | — | Test driving, parking, entry, exit and blocked approaches |
+| T-009 | Recreate pilot facades and sightlines | AC-04 | T-008 | Codex | PENDING | — | Present matched views and unassisted local walkthrough for owner review |
+| T-010 | Build bilingual map and route guidance | AC-06 | T-009 | Codex | PENDING | — | Compare both travel modes and rerouting against reference paths |
+| T-011 | Expand town sector by sector | AC-01, AC-02, AC-03, AC-04 | T-010 | Codex | PENDING | — | Repeat source, geometry, art and seam checks for every block |
+| T-012 | Complete approved parikrama circuits and ridge | AC-02, AC-03, AC-04, AC-06 | T-011 | Codex | PENDING | — | Walk each loop, compare lengths, verify all landmark approaches |
+| T-013 | Populate streets and add lighting and sound | AC-07 | T-012 | Codex | PENDING | — | Run junction observations and record congestion issues |
+| T-014 | Implement parcel activity, settings and local saves | AC-08 | T-013 | Codex | PENDING | — | Replay success, cancellation, recovery and restart scenarios |
+| T-015 | Profile and optimize full build | AC-09, AC-02, AC-04 | T-014 | Codex | PENDING | — | Tune streaming and detail levels, repeat benchmarks and compare geometry |
+| T-016 | Package release candidate and verify all criteria | AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07, AC-08, AC-09, AC-10 | T-015 | Codex | PENDING | — | Clean install, independent regression, close findings and submit for owner acceptance |
+
+## Milestones and review
+
+1. T-001 to T-004 — Agree on geography, evidence gaps, platform, budget and engine. Estimate effort after coverage is known.
+2. T-005 to T-009 — Demonstrate a recognizable playable pilot. Resolve layout mismatches before repeating the pipeline across town.
+3. T-010 to T-012 — Complete navigation, town and approved circuits. Track each sector separately in the evidence register.
+4. T-013 to T-016 — Complete activities, performance and delivery. Preserve map scale during optimization.
+
+Assignee means current or initial responsible agent. For each row follow Codex build → Gemini review → Grok independent verification → Codex final checks → owner acceptance. Update the row and STATUS.md on each handover. Dependencies require accepted upstream work. Record stage-specific checks for partial criteria and repeat them on the full build. Keep unverified locations open.
+
 ## State transitions
 
 - PENDING → IN_PROGRESS → IN_REVIEW → VERIFYING → READY_FOR_OWNER → DONE
@@ -12,3 +38,4 @@ One row per task. Keep IDs stable, starting at T-001. Link each task to [project
 - Use BLOCKED from any unfinished state. Record the cause, previous state and resume condition in the handover.
 - READY_FOR_OWNER requires verified criteria, recorded test results and no unresolved blocking findings. List remaining limitations.
 - DONE requires owner acceptance recorded in [Decisions](DECISIONS.md). A skipped or unavailable check does not count as a pass.
+

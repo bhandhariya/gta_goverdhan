@@ -15,3 +15,5 @@ Append significant choices, scope changes, owner approvals and final acceptance.
 Keep prior entries intact. Reference the owner's actual instruction without copying sensitive material. Approval for one action does not extend to unrelated actions.
 
 ## Entries
+
+- D-001 | 2026-12-15T00:15:50.6283170+05:30 | T-001 | Owner | APPROVED — Owner requested real Govardhan geography and visual resemblance. Keep the map at real scale. Scope polygon, tolerances, platform, engine and feature proposals await review.
