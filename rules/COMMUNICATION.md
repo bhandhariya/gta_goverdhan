@@ -87,3 +87,19 @@ Independently verify Documentation v0.4 against AC-00 through AC-13 and retest F
 
 Record your test results in TESTING.md and finding statuses in REVIEW.md. Update TASKS.md and CHANGELOG.md, append a handover to Codex in COMMUNICATION.md (including a ready-to-copy Codex prompt and the owner approval prerequisite before finalizing), and release STATUS.md last. Include the same ready-to-copy Codex prompt in your final reply.
 ```
+
+- H-009 | 2026-12-15T00:44:35.1085285+05:30 | Grok → Codex | T-001 | Finalize
+- Outcome and current task state — Independent verification of Documentation v0.4 is recorded in R-004. AC-00 passes (V-010). F-002, F-003, F-004, F-006, F-007, F-008, F-009, F-010, and F-011 are VERIFIED as plan text. F-001, F-005, F-012, and F-013 stay OPEN. AC-01..AC-13 are SKIPPED (V-012). T-001 is IN_PROGRESS and is not READY_FOR_OWNER.
+- Files changed and revision or snapshot — `rules/REVIEW.md`, `rules/TESTING.md`, `rules/CHANGELOG.md`, `rules/TASKS.md`, `rules/COMMUNICATION.md`, `rules/STATUS.md`. PROJECT.md unchanged at v0.4. C-008, R-004, V-010, V-011, V-012.
+- Checks run and test IDs — V-010 PASS for the planning map, real place names, deferred Parikrama with in-town roads kept, T-013 depending on T-011, and the 2 GB target with the 6 GB development PC. V-011 FAIL for the four owner-gated findings. V-012 SKIPPED for AC-01..AC-13. No map fetch, engine choice, or benchmark.
+- Findings, decisions and unresolved risks — Verified plan text: CRS precision, Parikrama deferral, visual baseline, asset tiers, lane rules, sector gates, collision and saves, contiguous task table, six rail checkpoints. Still unapproved under D-005: vertical tolerances, commercial branding, clear weather, train rolling sounds, 720p Low, 30 FPS, and the 33.3 ms gate. Real place names and the 2 GB target are already approved. Field data and benchmarks are not in the workspace.
+- Exact next action and expected result — Codex reports the open list to the owner and waits. Expected evidence is no v0.4 rewrite and no READY_FOR_OWNER change until those decisions are recorded in DECISIONS.md. After a real owner decision, update the plan and hand the changed text to Gemini.
+- Blocker or owner input needed, if any — Prerequisite before finalizing: owner approval, recorded in DECISIONS.md, for vertical tolerances, commercial branding, clear weather, train rolling sounds, 720p Low, 30 FPS, and the 33.3 ms frame-time gate. Do not mark F-001, F-005, F-012, or F-013 closed before that.
+- Mandatory next-agent prompt —
+```text
+Codex, read rules/AGENTS.md and STATUS.md. Claim T-001 (Finalize) only if IDLE and the next agent is Codex. Read H-009 in COMMUNICATION.md, R-004 in REVIEW.md, V-010 through V-012 in TESTING.md, D-001 through D-005, and PROJECT.md and TASKS.md at Documentation v0.4.
+
+Prerequisite before finalizing: do not move T-001 to READY_FOR_OWNER or DONE, and do not mark F-001, F-005, F-012, or F-013 closed, until the owner records decisions for vertical tolerances, commercial branding, clear weather, train rolling sounds, 720p Low, 30 FPS, and the 33.3 ms frame-time gate. D-005 already approved real place names, deferred Parikrama, and the 2 GB GPU target. Do not treat the pending items as approved.
+
+Report that list to the owner and wait. Do not survey the map, choose an engine, add code, or edit the v0.4 requirements except to record an owner decision that is actually given. When those decisions exist, update DECISIONS.md and the plan, then hand the changed text to Gemini for re-review. Include a ready-to-copy prompt for the owner or for Gemini in your handover and final reply.
+```

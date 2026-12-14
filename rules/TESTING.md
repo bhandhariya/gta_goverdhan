@@ -61,3 +61,27 @@ Append every run separately, including failures. Retest fixes on the updated ver
 - Actual result, exit code if applicable and sanitized evidence — Exit 0. Observed `AC count: 14`, `Task count: 16`, line 6 (`T-001`) immediately follows separator line 5 (no blank line), `T-013` depends on `T-011`. Confirmed D-005 items in `PROJECT.md` and `TASKS.md`, and confirmed pending proposals remain unapproved.
 - Result — PASS
 - Related finding, limitation or reason a check could not run — R-003. Passes as a documentation structure and requirement-alignment check only. F-001, F-005 (branding/weather), F-012 (train rolling sound), and F-013 (`720p Low`, `30 FPS`, `<= 33.3 ms`) remain OPEN pending owner decisions; AC-01..AC-13 remain untestable without field data, a build, or benchmarks.
+
+- V-010 | 2026-12-15T00:44:00.2962620+05:30 | Grok | T-001 | AC-00
+- Tested revision or snapshot and environment — Documentation v0.4. Windows PowerShell 5.1. Workspace listing showed only `rules/` and its nine Markdown files.
+- Command or numbered steps, inputs and prerequisites — Parsed AC rows and task rows. Checked that each AC-00..AC-13 appears on a task, that dependencies point at earlier tasks, and that the T-013 dependency cell is T-011. Searched PROJECT.md for the D-005 phrases and for a current 5 GB target. Read D-001..D-005. Did not fetch map links.
+- Expected result — The roadmap maps every criterion, Parikrama is deferred without dropping in-town roads, the hardware target is 2 GB with the 6 GB PC for development, and the named performance, branding, weather, elevation, and train-sound items stay unapproved.
+- Actual result, exit code if applicable and sanitized evidence — Exit 0. 14 criteria and 16 tasks. Separator on line 6, T-001 on line 7. T-013 depends on T-011. T-012 depends on T-011 and its next action waits for future scope activation. One phrase each: "real, locally verified place names", "Preserve all in-town roads", "T-012 does not gate this release", "2 GB total VRAM", "6 GB PC is for development", "Commercial branding remains proposed", "Propose clear weather only", "Pending owner proposal for AC-02", "Train rolling sound is pending owner approval", "Propose 720p Low, 30 FPS", and "Pending owner approval, target 95th percentile". PROJECT.md 5 GB count is 0. D-005 says those remaining items are undecided and that 2 GB replaces the earlier 5 GB proposal.
+- Result — PASS
+- Related finding, limitation or reason a check could not run — R-004. This pass is the planning map and the approval boundary. It does not approve the open proposals or pass AC-01..AC-13.
+
+- V-011 | 2026-12-15T00:44:00.2962620+05:30 | Grok | T-001 | AC-00
+- Tested revision or snapshot and environment — Documentation v0.4 retest of F-001..F-013 against the current PROJECT.md, TASKS.md, and D-001..D-005. Same workspace as V-010.
+- Command or numbered steps, inputs and prerequisites — Compared each R-003 status with the current sentences for CRS, Parikrama, visual baseline, tiers, lane rules, sectors, collision and saves, the task table, rail checkpoints, the 100 m cutoff, elevation proposals, signage, train sound, and the performance proposals.
+- Expected result — Specification fixes are either present and checkable in v0.4, or explicitly still pending an owner decision.
+- Actual result, exit code if applicable and sanitized evidence — VERIFIED in the plan text: F-002, F-003, F-004, F-006, F-007, F-008, F-009, F-010, F-011. OPEN: F-001 vertical numbers, F-005 commercial branding and clear weather, F-012 train rolling sound, F-013 720p Low, 30 FPS, and ≤33.3 ms. Real place names, the 100 m cutoff, the 2 GB target, the 6 GB development PC, and the storage reserve are present and are not the open part of those findings.
+- Result — FAIL
+- Related finding, limitation or reason a check could not run — R-004. The fail is the four findings that still need owner decisions. No field measurement or benchmark was used.
+
+- V-012 | 2026-12-15T00:44:00.2962620+05:30 | Grok | T-001 | AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07, AC-08, AC-09, AC-10, AC-11, AC-12, AC-13
+- Tested revision or snapshot and environment — Documentation v0.4 plan text. No evidence directory, map, photo, GPS track, engine project, or frame-time log.
+- Command or numbered steps, inputs and prerequisites — Read the pass conditions. Confirmed each one needs a later artifact. Did not choose an engine or run a profile.
+- Expected result — The criteria are specified, and this run does not mark them passed.
+- Actual result, exit code if applicable and sanitized evidence — AC-01 still needs an approved polygon, reference date, rights, and gap register. AC-02 and AC-11 need the reserved checkpoints and measured routes. AC-03 and AC-04 need the surveyed network, photos, and owner visual confirmation. AC-05 through AC-08, AC-10, and AC-12 need a playable build. AC-09 needs repeated runs on a physical 2 GB GPU. AC-13 needs an audio build. The 33.3 ms figure was not timed.
+- Result — SKIPPED
+- Related finding, limitation or reason a check could not run — Field data, a build, and benchmarks are outside this document check. F-001, F-005, F-012, and F-013 stay open for the owner.

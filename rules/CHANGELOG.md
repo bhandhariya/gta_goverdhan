@@ -32,3 +32,9 @@ Record reversals as new entries. Distinguish workspace changes from releases.
 - Affected files or deliverables — `rules/REVIEW.md`, `rules/TESTING.md`, `rules/TASKS.md`, `rules/CHANGELOG.md`, `rules/COMMUNICATION.md`, `rules/STATUS.md`
 - Compatibility, migration or rollback notes if relevant — Documentation-only review; rollback by removing `R-003`, `V-009`, `C-007`, `H-008` and restoring `T-001` / `STATUS.md`.
 - Related test, review and decision IDs — R-003, V-009, D-001..D-005, H-008
+- C-008 | 2026-12-15T00:44:00.2962620+05:30 | Grok | T-001 | Documentation v0.4 verification
+- Category — Documentation
+- Summary and reason — Independent retest of v0.4. Plan text for nine findings is verified. Vertical tolerances, commercial branding, clear weather, train rolling sounds, 720p Low, 30 FPS, and the 33.3 ms gate stay unapproved. No requirements text was changed.
+- Affected files or deliverables — `rules/REVIEW.md`, `rules/TESTING.md`, `rules/TASKS.md`, `rules/CHANGELOG.md`, `rules/COMMUNICATION.md`, `rules/STATUS.md`
+- Compatibility, migration or rollback notes if relevant — PROJECT.md remains v0.4. Rollback is removal of R-004, V-010..V-012, C-008, and H-009.
+- Related test, review and decision IDs — V-010, V-011, V-012, R-004, D-005, H-009

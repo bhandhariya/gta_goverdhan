@@ -7,10 +7,10 @@ This is a manual coordination record. Keep one current block. History belongs in
 - State — IDLE
 - Active agent — None
 - Task — T-001
-- Stage — Verify
-- Next agent — Grok
-- Last updated — 2026-12-15T00:41:00+05:30
-- Blocker or recovery note — None. Owner approval is still required before vertical tolerances, Parikrama, signage policy, train sounds, or performance numbers can be accepted. Field data and benchmarks are not part of this fix.
+- Stage — Finalize
+- Next agent — Codex
+- Last updated — 2026-12-15T00:44:52.3465008+05:30
+- Blocker or recovery note — Prerequisite before READY_FOR_OWNER: owner decisions for vertical tolerances, commercial branding, clear weather, train rolling sounds, 720p Low, 30 FPS, and the 33.3 ms gate. D-005 already approved real place names, deferred Parikrama, and the 2 GB target.
 
 ## Claim and release
 
