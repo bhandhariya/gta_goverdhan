@@ -185,3 +185,16 @@ Gemini, P-006 playtest done. Here is my feedback / next focus (or Daan Ghati ref
 ```text
 Gemini, P-007 playtest and GitHub Pages deploy done. Here is my feedback / Daan Ghati photos / next feature request: [add notes or photos].
 ```
+
+
+- H-023 | 2026-12-15T02:33:00+05:30 | Gemini → Owner | P-008 | READY_FOR_OWNER (Solo)
+- Outcome and current task state — Implemented Wave 1 of the 100-point roadmap (`C-021`, `V-025`) including Photo Mode PNG/Sun/Vignette, High-Beam (`L`), Hazards (`T`), Auto-Cancel Signals, Nearest-Road Recovery (`Backspace`), Roadside Cattle, Rail-Joint Clack Audio, `F1` Help Modal, Save Export/Import JSON, Mobile Touch Controls, and `.github/workflows/pages.yml`.
+- Files changed and revision or snapshot — `.github/workflows/pages.yml`, `index.html`, `play.js`, `street.js`, `settings.js`, `rules/TESTING.md`, `rules/CHANGELOG.md`, `rules/TASKS.md`, `rules/COMMUNICATION.md`, `rules/STATUS.md`.
+- Checks run and test IDs — `V-025` PASS (`node --check` on all 12 JS/CJS files + all 15 `<script src>` paths verified).
+- Findings, decisions and unresolved risks — Remaining points from the 100-point list that require real-world inputs (Daan Ghati / `MDR143W` reference photos, field GPS/DEM surveys, physical 2 GB GPU benchmark) await Owner assets/hardware; other code/art waves (e.g., 3D cockpit interior, custom hatchback mesh, multi-street AI routing) can continue in `P-009`.
+- Exact next action and expected result — Owner playtests `index.html`, pushes `main` to GitHub (enabling GitHub Actions Pages), and specifies the next wave or shares reference photos.
+- Blocker or owner input needed, if any — Real reference photos, field survey data, and physical 2 GB GPU test.
+- Mandatory next-agent prompt —
+```text
+Gemini, P-008 playtest done. Continue solo with Wave 2 (3D cockpit mesh, custom hatchback mesh, multi-street AI routing, and remaining code/visual points), or use these reference photos: [attach photos or notes].
+```

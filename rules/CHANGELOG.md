@@ -80,3 +80,11 @@ Record reversals as new entries. Distinguish workspace changes from releases.
 - Affected files or deliverables — `.nojekyll`, `index.html`, `play.js`, `street.js`, `cockpit.js`, `navigation.js`, `settings.js`, `rules/TESTING.md`, `rules/CHANGELOG.md`, `rules/TASKS.md`, `rules/COMMUNICATION.md`, `rules/STATUS.md`
 - Compatibility, migration or rollback notes if relevant — All `<script src>` paths are relative; `index.html` runs 100% client-side on GitHub Pages without a build step.
 - Related test, review and decision IDs — D-007, V-024, H-022
+
+
+- C-021 | 2026-12-15T02:33:00+05:30 | Gemini | P-008 | 100-point roadmap Wave 1
+- Category — Added / Changed
+- Summary and reason — Added Photo Mode (`P`) Sun Angle slider, Vignette toggle, and `Save PNG` capture; `L` High-Beam headlights, `T` Hazard lights, auto-canceling `Q`/`Z` turn signals, `Backspace` nearest-road recovery; respectful roadside Braj cattle and rail-joint clack audio (`< 100 m`); `F1` bilingual Controls cheat-sheet modal; `Export JSON` / `Import JSON` save backup; mobile/coarse-pointer `#touchPad` on-screen controls; and `.github/workflows/pages.yml` for automated GitHub Pages deployment.
+- Affected files or deliverables — `.github/workflows/pages.yml`, `index.html`, `play.js`, `street.js`, `settings.js`, `rules/TESTING.md`, `rules/CHANGELOG.md`, `rules/TASKS.md`, `rules/COMMUNICATION.md`, `rules/STATUS.md`
+- Compatibility, migration or rollback notes if relevant — Preserves all existing controls and save schema (`govardhan.drive.v1`).
+- Related test, review and decision IDs — D-007, V-025, H-023

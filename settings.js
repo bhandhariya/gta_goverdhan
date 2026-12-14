@@ -78,6 +78,22 @@ function initSettings(){
  $('retry').onclick=()=>{if(journey.activity>=0)journey.start(journey.activity);else{if(city.inJob)city.start();city.start();closePanel()}};
  $('saveNow').onclick=()=>{if(saveGame())$('saveStatus').textContent=L('Saved','सेव हुआ')};
  $('resetSave').onclick=()=>{try{localStorage.removeItem(saveKey);localStorage.removeItem(saveKey+'.backup');visited.clear();city.cash=0;jump(0);$('saveStatus').textContent=L('Save cleared','सेव हटाया गया')}catch{}};
+ $('exportSave').onclick=()=>{
+  saveGame();
+  const raw=localStorage.getItem(saveKey);if(!raw)return;
+  const blob=new Blob([raw],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='govardhan-save.json';a.click();
+ };
+ $('importSave').onclick=()=>$('importFile').click();
+ $('importFile').onchange=async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  try{
+   const txt=await file.text(),parsed=JSON.parse(txt);
+   if(!parsed?.data||typeof parsed.hash!=='number')throw 0;
+   localStorage.setItem(saveKey,txt);resume();applyPrefs();$('saveStatus').textContent=L('Imported','इम्पोर्ट हुआ');
+  }catch{$('saveStatus').textContent=L('Invalid save file','अमान्य फ़ाइल')}
+ };
+ $('helpClose').onclick=()=>$('helpDlg').close();
  $('defaults').onclick=()=>{prefs.bindings={};applyPrefs();saveGame()};
  document.querySelectorAll('[data-trip]').forEach(b=>b.onclick=()=>journey.start(+b.dataset.trip));
  addEventListener('pagehide',saveGame);

@@ -131,3 +131,12 @@ Append every run separately, including failures. Retest fixes on the updated ver
 - Actual result, exit code if applicable and sanitized evidence — Exit 0 (`All 12 JS/CJS syntax checks passed and all 15 script paths verified`). `.nojekyll` added for GitHub Pages static serving. Browser playtest awaits Owner; exact 1:1 photo facades and surveyed elevation DEMs still await Owner assets/data.
 - Result — PASS
 - Related finding, limitation or reason a check could not run — Solo-agent build and static path/syntax verification only; runtime WebGL2 playtest and physical 2 GB GPU benchmark (`AC-09`) await Owner.
+
+
+- V-025 | 2026-12-15T02:33:00+05:30 | Gemini | P-008 | D-007 (Solo)
+- Tested revision or snapshot and environment — `index.html`, `play.js`, `street.js`, `settings.js`, `.github/workflows/pages.yml`. Windows PowerShell 5.1, Node.js.
+- Command or numbered steps, inputs and prerequisites — Ran `node --check` on all 12 JS/CJS files and verified all 15 `<script src>` paths in `index.html`.
+- Expected result — Zero syntax errors and zero broken asset references.
+- Actual result, exit code if applicable and sanitized evidence — Exit 0 (`All 12 JS/CJS syntax checks passed and all 15 script paths verified`).
+- Result — PASS
+- Related finding, limitation or reason a check could not run — Static syntax/path verification only; browser playtest, physical 2 GB GPU benchmark (`AC-09`), real facade photos, and field GPS/DEM surveys remain for Owner / later tasks.

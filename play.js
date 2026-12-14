@@ -873,6 +873,13 @@ part(-25.5, 0.45, 29.2, 1.9, 0.16, 1.1, 0x8a5832, 0.36);
 for (const wx of [-0.7, 0.7]) part(-25.5 + wx * cos(0.36), 0.25, 29.2 - wx * sin(0.36), 0.48, 0.1, 0.48, 0x22252a, 0.36, cyl, null, 'metal');
 for (let u = -0.6; u <= 0.6; u += 0.4) part(-25.5 + u * cos(0.36), 0.68, 29.2 - u * sin(0.36), 0.34, 0.28, 0.34, u < 0 ? 0xff941a : 0xffd028, 0, leaf, null, 'foliage');
 
+// Respectful roadside Braj cattle (resting off-centerline)
+for (const [cx, cz, cr, cc] of [[-33, 27, 0.4, 0xf2ede2], [28, 62, 1.9, 0x8c5c3e], [44, -236, 0.2, 0xe8dfd0], [-65, 21, -0.5, 0xf2ede2]]) {
+  part(cx, 0.55, cz, 0.65, 0.65, 1.35, cc, cr);
+  part(cx + sin(cr) * 0.75, 0.78, cz + cos(cr) * 0.75, 0.34, 0.38, 0.42, cc, cr);
+  for (const s of [-0.12, 0.12]) part(cx + sin(cr) * 0.78 + cos(cr) * s, 1.04, cz + cos(cr) * 0.78 - sin(cr) * s, 0.05, 0.18, 0.05, 0xd8c8a8, cr, cone);
+}
+
 // GDO Railway Station + platform benches + signal post
 blocks.push([[-76, -2816], [-58, -2816], [-58, -2776], [-76, -2776]]);
 part(-67, 3, -2796, 18, 6, 40, 0xe2bb79, 0, cube, null, 'plaster');
@@ -1035,7 +1042,7 @@ function audio() {
 
 $('paint').onclick = () => { if (driving) city.cyclePaint(); $('paint').blur(); };
 $('vehBtn').onclick = () => { if (driving) city.cycleVehicle(); $('vehBtn').blur(); };
-let photoFilterIdx = 0, photoFovOverride = null;
+let photoFilterIdx = 0, photoFovOverride = null, sunAngleOverride = null;
 const photoFilters = ['', 'warm', 'vintage'], photoLabels = ['Normal', 'Warm Braj', 'Vintage'];
 $('photoFilter').onclick = () => {
   document.body.classList.remove('warm', 'vintage');
@@ -1044,12 +1051,27 @@ $('photoFilter').onclick = () => {
   $('photoFilter').textContent = 'Filter: ' + photoLabels[photoFilterIdx];
   $('photoFilter').blur();
 };
+$('photoVig').onclick = () => {
+  const on = document.body.classList.toggle('vig');
+  $('photoVig').textContent = 'Vignette: ' + (on ? 'On' : 'Off');
+  $('photoVig').blur();
+};
 $('photoFov').oninput = e => { photoFovOverride = Number(e.target.value); };
+$('photoSun').oninput = e => { sunAngleOverride = Number(e.target.value) * PI / 180; };
+$('photoSnap').onclick = () => {
+  renderer.render(scene, cam);
+  const a = document.createElement('a');
+  a.download = 'govardhan-photo.png';
+  a.href = renderer.domElement.toDataURL('image/png');
+  a.click();
+  $('photoSnap').blur();
+};
 
 onkeydown = e => {
   audio();
   const code=mapped(e.code);keys[code] = true;
   if (e.repeat) return;
+  if (e.code === 'F1') { e.preventDefault(); $('helpDlg').open ? $('helpDlg').close() : $('helpDlg').showModal(); return; }
   if (e.code === 'F3') { e.preventDefault(); prefs.perf = !prefs.perf; $('perfMode').checked = prefs.perf; applyPrefs(); saveGame(); return; }
   if (code === 'Space') { e.preventDefault(); city.impact.cancel(); }
   if (code === 'KeyC') cockpit.toggle();
@@ -1058,6 +1080,9 @@ onkeydown = e => {
   if (code === 'KeyG' && driving) city.cycleVehicle();
   if (code === 'KeyQ' && driving) city.setSignal(-1);
   if (code === 'KeyZ' && driving) city.setSignal(1);
+  if (code === 'KeyT' && driving) city.setSignal(2);
+  if (code === 'KeyL' && driving) city.toggleBeam();
+  if (e.code === 'Backspace') { e.preventDefault(); city.recoverRoad(); }
   if (code === 'KeyP') {prefs.hidden=!prefs.hidden;$('hidden').checked=prefs.hidden;applyPrefs();}
   if (code === 'KeyF' && checkpoint<3) city.mount();
   if (code === 'KeyX' && driving) city.impact.cancel();
@@ -1076,6 +1101,13 @@ onfocus = () => ac?.resume();
 $('game').onpointerdown = () => { audio(); drag = true; };
 onpointerup = () => drag = false;
 onpointermove = e => { if(!drag)return; if(driving)orbit+=e.movementX*.006;else yaw+=e.movementX*.006; };
+document.querySelectorAll('#touchPad button').forEach(b => {
+  const k = b.dataset.k;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); audio(); keys[k] = true; });
+  b.addEventListener('pointerup', () => keys[k] = false);
+  b.addEventListener('pointercancel', () => keys[k] = false);
+  b.addEventListener('pointerleave', () => keys[k] = false);
+});
 
 function blocked(X, Z) {
   return abs(X) > 950 || Z < -3280 || Z > 760 ||
@@ -1184,7 +1216,11 @@ function frame(now) {
 
   // Follow player with directional shadow frustum for crisp local shadows
   sun.target.position.set(x, 0, z);
-  sun.position.set(x - 45, prefs.evening?23:78, z + 52);
+  if (prefs.hidden && sunAngleOverride !== null) {
+    sun.position.set(x - cos(sunAngleOverride) * 85, sin(sunAngleOverride) * 85, z + 45);
+  } else {
+    sun.position.set(x - 45, prefs.evening?23:78, z + 52);
+  }
 
 
   train.position.set(-103 + sin(railAngle) * dist, 0, -2818 - cos(railAngle) * dist);
@@ -1201,8 +1237,9 @@ function frame(now) {
     if (windGain) windGain.gain.setTargetAtTime(((driving || ride) && !muted) ? min(0.035, abs(velocity) * 0.0009) : 0, ac.currentTime, 0.06);
     let near = Infinity;
     for (let i = 0; i < 6; i++) near = min(near, hypot(x - train.position.x + sin(railAngle) * 20 * i, z - train.position.z - cos(railAngle) * 20 * i));
-    railSound[1].setTargetAtTime(muted || dist === 0 ? 0 : max(0, 1 - near / 100) * 0.06, ac.currentTime, 0.04);
-    railSound[0].frequency.value = 70 + sin(clock * 29) * 8;
+    const clack = 0.75 + 0.25 * max(0, sin(clock * 14));
+    railSound[1].setTargetAtTime(muted || dist === 0 || near >= 100 ? 0 : max(0, 1 - near / 100) * 0.06 * clack, ac.currentTime, 0.04);
+    railSound[0].frequency.value = 68 + sin(clock * 29) * 10;
   }
 
   if(!driving) orbit=0;
