@@ -17,3 +17,5 @@ Keep prior entries intact. Reference the owner's actual instruction without copy
 ## Entries
 
 - D-001 | 2026-12-15T00:15:50.6283170+05:30 | T-001 | Owner | APPROVED — Owner requested real Govardhan geography and visual resemblance. Keep the map at real scale. Scope polygon, tolerances, platform, engine and feature proposals await review.
+- D-002 | 2026-12-15T00:23:31.5252393+05:30 | Owner | APPROVED — Add mapped station, railway tracks, running trains and vehicle-only audio. Use supplied PC as baseline. Train sound inclusion and performance targets are Codex proposals.
+- D-003 | 2026-12-15T00:25:19.3285756+05:30 | Owner | APPROVED — Every agent must supply a next-agent prompt when ending a turn.

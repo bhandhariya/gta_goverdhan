@@ -5,22 +5,22 @@ One row per task. Keep IDs stable, starting at T-001. Link each task to [project
 | ID | Outcome | Criteria | Dependencies | Assignee | State | Evidence / findings | Next action |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 
-| T-001 | Write requirements and roadmap | AC-00 | — | Grok | VERIFYING | C-001, V-001, R-001 (F-001..F-009) | Independently verify T-001 / AC-00 and review F-001..F-009, then hand to Codex |
-| T-002 | Define town polygon, pilot endpoints, circuit variants and exits | AC-01 | T-001 | Codex | PENDING | — | Present dated overlay and scope choices to owner |
-| T-003 | Build evidence and rights register | AC-01, AC-04 | T-002 | Codex | PENDING | — | Inventory roads and facades, reserve independent checkpoints, list missing photos |
-| T-004 | Select engine and target PC | AC-09, AC-10 | T-002 | Codex | PENDING | — | Compare terrain streaming, tools, licensing and hardware. Record owner decision before setup |
+| T-001 | Write requirements and roadmap | AC-00 | — | Grok | VERIFYING | C-001, V-001, C-002, V-002, R-001 (F-001..F-009) | Independently verify v0.2 including railway, audio and PC targets for T-001 / AC-00 and review F-001..F-009, then hand to Codex |
+| T-002 | Include GDO, station road and both rail exits. Define town polygon, pilot endpoints, circuit variants and exits | AC-01 | T-001 | Codex | PENDING | — | Present dated overlay and scope choices to owner |
+| T-003 | Inventory railway geometry, station photos and crossings in evidence and rights register | AC-01, AC-04, AC-11 | T-002 | Codex | PENDING | — | Inventory roads and facades, reserve independent checkpoints, list missing photos |
+| T-004 | Select engine for i5-8400 and RTX 3050 6 GB | AC-09, AC-10 | T-002 | Codex | PENDING | — | Compare terrain streaming, tools, licensing and hardware. Record owner decision before setup |
 | T-005 | Create reproducible project and metric map importer | AC-02 | T-003, T-004 | Codex | PENDING | — | Document commands, test coordinate round trip and scale |
 | T-006 | Build pilot streets in simple geometry | AC-02, AC-03 | T-005 | Codex | PENDING | — | Overlay junctions, widths, ghats and collision. Resolve survey discrepancies |
 | T-007 | Add walking, camera and recovery | AC-05 | T-006 | Codex | PENDING | — | Walk pilot in both directions and test narrow lanes |
 | T-008 | Add compact car and travel restrictions | AC-05 | T-007 | Codex | PENDING | — | Test driving, parking, entry, exit and blocked approaches |
 | T-009 | Recreate pilot facades and sightlines | AC-04 | T-008 | Codex | PENDING | — | Present matched views and unassisted local walkthrough for owner review |
 | T-010 | Build bilingual map and route guidance | AC-06 | T-009 | Codex | PENDING | — | Compare both travel modes and rerouting against reference paths |
-| T-011 | Expand town sector by sector | AC-01, AC-02, AC-03, AC-04 | T-010 | Codex | PENDING | — | Repeat source, geometry, art and seam checks for every block |
+| T-011 | Build GDO station, platforms and mapped tracks during town expansion | AC-11, AC-01, AC-02, AC-03, AC-04 | T-010 | Codex | PENDING | — | Repeat source, geometry, art and seam checks for every block |
 | T-012 | Complete approved parikrama circuits and ridge | AC-02, AC-03, AC-04, AC-06 | T-011 | Codex | PENDING | — | Walk each loop, compare lengths, verify all landmark approaches |
-| T-013 | Populate streets and add lighting and sound | AC-07 | T-012 | Codex | PENDING | — | Run junction observations and record congestion issues |
+| T-013 | Add running trains, crossing traffic, street activity, lighting and vehicle-only audio | AC-07, AC-12, AC-13 | T-012 | Codex | PENDING | — | Test station stops, sector continuity, road queues, junctions and vehicle mute |
 | T-014 | Implement parcel activity, settings and local saves | AC-08 | T-013 | Codex | PENDING | — | Replay success, cancellation, recovery and restart scenarios |
-| T-015 | Profile and optimize full build | AC-09, AC-02, AC-04 | T-014 | Codex | PENDING | — | Tune streaming and detail levels, repeat benchmarks and compare geometry |
-| T-016 | Package release candidate and verify all criteria | AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07, AC-08, AC-09, AC-10 | T-015 | Codex | PENDING | — | Clean install, independent regression, close findings and submit for owner acceptance |
+| T-015 | Profile market and train runs at 1080p Medium on reference PC | AC-09, AC-02, AC-04 | T-014 | Codex | PENDING | — | Tune streaming and detail levels, repeat benchmarks and compare geometry |
+| T-016 | Package release candidate and verify all criteria | AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07, AC-08, AC-09, AC-10, AC-11, AC-12, AC-13 | T-015 | Codex | PENDING | — | Clean install, independent regression, close findings and submit for owner acceptance |
 
 ## Milestones and review
 
@@ -38,4 +38,5 @@ Assignee means current or initial responsible agent. For each row follow Codex b
 - Use BLOCKED from any unfinished state. Record the cause, previous state and resume condition in the handover.
 - READY_FOR_OWNER requires verified criteria, recorded test results and no unresolved blocking findings. List remaining limitations.
 - DONE requires owner acceptance recorded in [Decisions](DECISIONS.md). A skipped or unavailable check does not count as a pass.
+
 

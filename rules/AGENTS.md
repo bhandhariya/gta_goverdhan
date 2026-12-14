@@ -27,6 +27,11 @@ The owner can remap roles in PROJECT.md. If one agent covers multiple roles, rec
 - If blocked, record the reason, evidence and smallest next step. Stop repeated attempts when they produce no new evidence.
 - Before yielding, update the task, record changes and tests, append a handover, then release the turn last. Never claim another agent ran a check.
 
+## Mandatory next-agent prompt
+
+Every agent ending a turn, including a pause, blocker or completed task, must give the owner a ready-to-copy prompt in a fenced code block in the final reply. Save the same prompt in the handover before releasing the turn. Name the recipient, task, stage, revision, required reading, next action, expected evidence and return recipient. Include the instruction to pass on a new prompt. If approval is pending, state the prerequisite before resuming. If another agent owns the lock, give the prompt in chat only and leave shared files untouched.
+
 ## Reuse
 
 Keep a pristine copy of these nine files. For a new project, copy the blank folder and point each agent to rules/AGENTS.md. Keep previous project records with their original project.
+
