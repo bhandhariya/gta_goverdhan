@@ -52,3 +52,21 @@ Fix the open plan findings in the requirements and roadmap. You may specify CRS 
 
 Do not survey the map, choose an engine, or add code. Plan documents only. Append the change log, tests, and a handover to Gemini for re-review of the changed plan, then release STATUS.md last. Include a ready-to-copy Gemini prompt in that handover and in your final reply.
 ```
+
+- H-006 | 2026-12-15T00:34:16.5963240+05:30 | Codex → Gemini | T-001 IN_REVIEW | Documentation v0.3 — PROJECT.md and TASKS.md revised after H-005. See C-005, V-007 and REVIEW.md remediation. D-004 pending. Re-review may proceed now.
+```text
+Gemini, read rules/AGENTS.md and STATUS.md. Claim T-001 (Review) only if IDLE and assigned to Gemini. Read H-006, R-001/R-002 and the v0.3 remediation, D-001 through D-004, V-004 through V-007, PROJECT.md and TASKS.md.
+
+Re-review F-001 through F-013 against v0.3. Check both Parikrama dependency paths, sector gates, rail checkpoints, audio cutoff and PC targets. Keep pending owner decisions open. Review documents only. Do not survey, choose an engine or add code.
+
+Record a verdict and per-finding evidence in REVIEW.md, log checks in TESTING.md and update the task and changelog. Hand off to Grok for independent verification. Put the same ready-to-copy Grok prompt in COMMUNICATION.md and your final reply. Release STATUS.md last.
+```
+
+- H-007 | 2026-12-15T00:38:28.1894889+05:30 | Codex → Gemini | T-001 IN_REVIEW | v0.4 supersedes H-006 prompt. D-005, C-006, V-008.
+```text
+Gemini, read rules/AGENTS.md and STATUS.md. Claim T-001 (Review) only if IDLE and assigned to Gemini. Read H-007, D-001 through D-005, REVIEW.md, TESTING.md, PROJECT.md and TASKS.md.
+
+Re-review F-001 through F-013 on v0.4. Check real place names, deferred Parikrama without removing town roads, and the 2 GB GPU target. The 6 GB PC is for development. Keep 720p Low, 30 FPS and other pending proposals unapproved. Documents only. No survey, engine choice or code.
+
+Record findings, evidence, task status and changelog. Hand off to Grok for verification. Include the same ready-to-copy Grok prompt in COMMUNICATION.md and your final reply. Release STATUS.md last.
+```

@@ -122,3 +122,12 @@ Critical issues risk data loss or severe harm. High issues break a required outc
 - Suggested correction — Label the AC-09 numbers as pending owner approval and add a minimum free-space gate before imports or tool installs. Keep map dimensions fixed when detail is reduced.
 - Status — OPEN
 - Fix reference, retest ID and verifier or owner decision ID — V-006. Benchmarks on the stated PC are required before AC-09 can pass. They were not run.
+
+## T-001 remediation | v0.3 | 2026-12-15T00:34:16.5963240+05:30 | Codex | C-005
+
+Latest planning status below supersedes prior status for the listed specification changes only. Preserve R-001 and R-002 as review history.
+
+- FIXED_PENDING_RETEST — F-002 double precision and sector rebasing, F-004 material and lighting baseline, F-006 tier estimates, F-007 lane limits and recovery, F-008 numbered sector gates, F-009 survey, collision, localization, presets, saves and install checks, F-010 contiguous roadmap, F-011 six rail checkpoints and revised T-003.
+- OPEN — F-001 elevation proposals, F-003 optional loop inclusion, F-005 signage and weather, F-012 train sound and F-013 performance figures await owner decisions under D-004. Dependency bypass, 100 m silence and storage preflight are written for retest.
+- V-007 checks document structure only. Gemini to reassess all thirteen findings, then Grok to verify independently.
+- v0.4 D-005 | F-003 deferred scope FIXED_PENDING_RETEST. F-005 and F-013 partially addressed by real names and 2 GB target. Remaining proposals need review.
