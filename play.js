@@ -2,13 +2,16 @@ const T = THREE, $ = id => document.getElementById(id);
 const scene = new T.Scene();
 const cam = new T.PerspectiveCamera(62, 1, 0.15, 750);
 const renderer = new T.WebGLRenderer({ canvas: $('game'), antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = T.PCFSoftShadowMap;
 renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.06;
 
+function minPixelRatio(){return Math.min(1,1440/innerWidth,900/innerHeight)}
 function resize() {
+  // Bound the internal render area even on high-DPI monitors.
+  renderer.setPixelRatio(minPixelRatio());
   renderer.setSize(innerWidth, innerHeight);
   cam.aspect = innerWidth / innerHeight;
   cam.updateProjectionMatrix();
@@ -53,7 +56,7 @@ scene.add(hemi);
 const sun = new T.DirectionalLight(0xffeedb, 2.15);
 sun.position.set(-45, 78, 52);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(1024, 1024);
 sun.shadow.camera.near = 5;
 sun.shadow.camera.far = 220;
 const S_CAM = 72;
@@ -167,6 +170,34 @@ const matMap = {
   foliage: new T.MeshStandardMaterial({ roughness: 0.88, metalness: 0.0 })
 };
 
+// Use one GPU texture per material. Embedded JPEGs keep file:// play offline.
+const photoMaps={};
+for(const [key,src] of Object.entries(surfaces)){
+  const tex=new T.TextureLoader().load(src);
+  tex.colorSpace=T.SRGBColorSpace;
+  tex.wrapS=tex.wrapT=T.RepeatWrapping;
+  tex.anisotropy=2;
+  photoMaps[key]=tex;
+}
+function wallSurface(map,metres,brightness){
+  const m=new T.MeshStandardMaterial({map,roughness:.94});
+  m.customProgramCacheKey=()=>map.uuid;
+  m.onBeforeCompile=shader=>{
+    shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`
+      #include <uv_vertex>
+      vec3 wall=(instanceMatrix*vec4(position,1.)).xyz;
+      vec3 dimensions=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+      vec3 localPoint=position*dimensions;
+      vMapUv=vec2(abs(normal.x)>.5?localPoint.z:localPoint.x,abs(normal.y)>.5?localPoint.z:wall.y)/${metres.toFixed(2)};`);
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+      #include <map_fragment>
+      diffuseColor.rgb*=${brightness.toFixed(2)};`);
+  };
+  return m;
+}
+matMap.limewash=wallSurface(photoMaps.painted_plaster_wall,3.8,2.4);
+matMap.brick=wallSurface(photoMaps.brick_wall_001,1.95,1.65);
+matMap.masonry=wallSurface(photoMaps.sandstone_blocks_05,3.6,1.48);
 // World-scaled asphalt, repairs and aggregate. A separate seed preserves the map.
 const sceneSeed=seed;
 const asphalt=makeTex(512,(c,n)=>{
@@ -306,7 +337,15 @@ function inside(x, z, p) {
 function polygon(p, h, c, y = 0, mat = null) {
   const sh = new T.Shape(p.map(([x, z]) => new T.Vector2(x, -z)));
   const g = new T.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false });
-  const m = mat || new T.MeshStandardMaterial({ color: c, map: texPlaster, roughness: 0.88, metalness: 0.03 });
+  const m = mat || new T.MeshStandardMaterial({ color: c, map: photoMaps.painted_plaster_wall, roughness: 0.88, metalness: 0.03 });
+  if(!mat){
+    const uv=g.attributes.uv,pt=g.attributes.position;
+    for(let i=0;i<uv.count;i+=3){
+      const useX=abs(pt.getX(i)-pt.getX(i+1))+abs(pt.getX(i)-pt.getX(i+2))>abs(pt.getY(i)-pt.getY(i+1))+abs(pt.getY(i)-pt.getY(i+2));
+      for(let j=i;j<i+3;j++)uv.setXY(j,(useX?pt.getX(j):pt.getY(j))/4,pt.getZ(j)/4);
+    }
+    m.color.multiplyScalar(2.35);
+  }
   const o = new T.Mesh(g, m);
   o.rotation.x = -PI / 2;
   o.position.y = y;
@@ -673,8 +712,9 @@ for (const [x, z, a, b, l, w] of roads) {
         for(let n=0;n<7;n++)local(0,2.25+n*.095,3.704,6.45,.027,.04,0x464b48);
       }
       // Main building body + rooftop parapet + water tank
-      local(0, h / 2, 0, 8.2, h, 7.2, c);
-      local(0, h + 0.45, 0, 8.3, 0.9, 7.3, c);
+      local(0,h/2,0,8.2,h,7.2,variant===0?0xfff4e4:variant===3?0xffe3c9:c,cube,
+        variant===0?'brick':variant===3?'masonry':'limewash');
+      local(0,h+.45,0,8.3,.9,7.3,c,cube,'limewash');
       local(0, h + 0.15, 3.7, 8.5, 0.24, 0.9, 0xf2d2a0, cube, 'stone');
       if (rand() < 0.65) local(2.1, h + 1.1, -1.6, 1.1, 1.3, 1.1, rand() < 0.5 ? 0x1e2226 : 0xe4e2dc, cyl);
 
@@ -789,6 +829,17 @@ for(let i=-5;i<=5;i++){
   part(u,3.79,v,1.8,.16,1,0xffedc3,-.529);
   part(u,3.94,v,6.2,.18,15.98,0x70a6ba,-.529);
 }
+// Standalone proving ground, well outside the playable OSM sector.
+part(-1600,-.025,-1188,18,.065,3700,0xffffff,0,cube,null,'road');
+for(const side of [-1,1]){
+  part(-1600+9.5*side,.52,-1188,.55,1.04,3700,0xa4a6a3);
+  part(-1600+8*side,.025,-1188,.19,.018,3699,0xffe196);
+  for(let i=0;i<3700;i+=10){
+    part(-1600+side*3,.023,660-i,.15,.016,4,0xeae6d5);
+    part(-1600+side*9.38,1.08,660-i,.4,.15,1,0xe78223);
+  }
+}
+for(const Z of [-3038,663])part(-1600,1.2,Z,19,2.4,.65,0xc3552a);
 flush();
 
 // Train, Hero & Bike
@@ -847,11 +898,13 @@ function jump(i) {
   city.reset(); orbit=0; cameraZoom=1;
   if (i === 2) { clock = 0; last = -1; }
   checkpoint = i;
-  [x, z, yaw] = spots[i];
+  [x, z, yaw] = i===3 ? [-1600,600,0] : spots[i];
   velocity = 0;
   ride = false;
   keys = {};
   if(i===0){x=-15;z=34;yaw=2.03;driving=true}
+  if(i===3){x=-1600;z=600;yaw=0;driving=true}
+  if(driving){city.player.position.set(x,0,z);city.player.rotation.y=-yaw}
 }
 jump(0);
 
@@ -877,14 +930,15 @@ onkeydown = e => {
   if (e.repeat) return;
   if (e.code === 'Space') e.preventDefault();
   if (e.code === 'KeyP') document.body.classList.toggle('photo');
-  if (e.code === 'KeyF') city.mount();
+  if (e.code === 'KeyF' && checkpoint!==3) city.mount();
+  if (e.code === 'KeyB' && driving) city.impact.cycle();
   if (e.code === 'KeyJ') city.start();
   if (e.code === 'KeyH') city.horn();
   if (e.code === 'KeyE' && !driving) { ride = !ride; velocity = 0; }
   if (e.code === 'KeyR') jump(checkpoint);
   if (e.code === 'KeyM') { big = !big; $('radar').classList.toggle('big', big); }
   if (e.code === 'KeyV') muted = !muted;
-  if (['1', '2', '3'].includes(e.key)) jump(+e.key - 1);
+  if (['1', '2', '3', '4'].includes(e.key)) jump(+e.key - 1);
 };
 onkeyup = e => keys[e.code] = false;
 onblur = () => { keys = {}; drag = false; ac?.suspend(); };
@@ -921,6 +975,7 @@ function radar() {
     ctx.font = 'bold ' + 16 / m + 'px Arial';
     ctx.fillText(i + 1, u, v);
   }
+  if(checkpoint===3)draw([[-1600,660],[-1600,-3038]],'#c6cbca',18);
   city.overlay(ctx,m);
   ctx.translate(x, z);
   ctx.rotate(yaw);
@@ -969,9 +1024,11 @@ function frame(now) {
   const dist = t < 24 ? -390 * (1 - t / 24) ** 2 : t < 32 ? 0 : 560 * ((t - 32) / 32) ** 2;
   train.position.set(-103 + sin(railAngle) * dist, 0, -2818 - cos(railAngle) * dist);
 
+  const trainSpeed=t<24?32.5*(1-t/24):t<32?0:35*(t-32)/32;
+  city.impact.trainContact(trainSpeed);
   if (ac) {
     motor[0].frequency.value = (driving?40:52) + abs(velocity) * (driving?2.6:4);
-    motor[1].setTargetAtTime((driving || ride) && !muted ? 0.042 : 0, ac.currentTime, 0.05);
+    motor[1].setTargetAtTime(((driving && city.impact.health) || ride) && !muted ? 0.042 : 0, ac.currentTime, 0.05);
     let near = Infinity;
     for (let i = 0; i < 6; i++) near = min(near, hypot(x - train.position.x + sin(railAngle) * 20 * i, z - train.position.z - cos(railAngle) * 20 * i));
     railSound[1].setTargetAtTime(muted || dist === 0 ? 0 : max(0, 1 - near / 100) * 0.06, ac.currentTime, 0.04);
@@ -998,6 +1055,7 @@ function frame(now) {
   cam.position.set(x-sin(viewYaw)*range,height+1.65+(driving?2.65:ride?1.6:1.1)*cameraZoom*range/desired,z+cos(viewYaw)*range);
   const aim=driving?max(.35,5*cameraZoom-2.7*min(1,abs(orbit))):5;
   cam.lookAt(x+sin(viewYaw)*aim,height+(driving?1.05:checkpoint===0 && hypot(x+19,z-41)<17?2.45:1.43),z-cos(viewYaw)*aim);
+  city.impact.tick(dt);
   skyDome.position.copy(cam.position);
   waterTime.value=clock;
 
@@ -1007,9 +1065,9 @@ function frame(now) {
     const ds = spots.map(([a, b]) => hypot(x - a, z - b));
     const idx = ds.indexOf(min(...ds));
     if (ds[idx] < 24) visited.add(idx);
-    $('place').textContent = ds[idx] < 100 ? spots[idx][3] : 'गोवर्धन';
+    $('place').textContent = checkpoint===3?'Speed test':ds[idx] < 100 ? spots[idx][3] : 'गोवर्धन';
     $('hud').textContent = (driving ? 'Car' : ride ? 'Bike' : 'Walk') + '   •   ' + visited.size + '/3 places   •   ' + (muted ? 'Muted' : 'Sound on');
-    $('tip').textContent = idx === 2 && ds[idx] < 100
+    $('tip').textContent = checkpoint===3 ? 'TEST TRACK   ·   B  100 / 200 / 300   ·   Shift + W   ·   1  Town' : idx === 2 && ds[idx] < 100
       ? 'GDO  ·  ' + (t < 24 ? 'Train arriving' : t < 32 ? 'At platform' : 'Train departing')
       : visited.size === 3
         ? '✓ तीनों जगहें देख लीं • Free roam'

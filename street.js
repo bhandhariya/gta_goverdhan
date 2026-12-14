@@ -123,8 +123,9 @@ function createStreet(){
   const goals=[[18,50],[103,93],[201,141],[252,130],[347,112]];
   let step=-1,done=false,money=0,steer=0,time=0,notice='',until=0;
   function say(text){notice=text;until=time+2.5}
+  const impact=makeImpact(player,say);
   function park(){player.position.set(-15,0,34);player.rotation.y=-2.03;player.visible=true;brake.visible=false}
-  function reset(){step=-1;done=false;steer=0;park();notice='';until=0}
+  function reset(){impact.repair();step=-1;done=false;steer=0;park();notice='';until=0}
   function mount(){
     if(driving){
       if(abs(velocity)>1.2){say('पहले कार रोकें  •  SPACE');return}
@@ -169,23 +170,42 @@ function createStreet(){
   function drive(dt,turn,gas){
     const braking=keys.Space||gas*velocity<0;
     brake.visible=!!braking;steer+=(turn-steer)*min(1,dt*7);
-    if(keys.Space||!gas) velocity=Math.sign(velocity)*max(0,abs(velocity)-dt*(keys.Space?18:2.8));
-    else velocity=max(-8,min(30,velocity+gas*dt*(braking?15:8)));
+    const boost=keys.ShiftLeft||keys.ShiftRight;
+    const power=.45+.55*impact.health/100;
+    const limit=(boost?impact.cap:100)/3.6*power;
+    if(!impact.health) velocity=0;
+    else if(keys.Space||!gas) velocity=Math.sign(velocity)*max(0,abs(velocity)-dt*(keys.Space?21:2.8));
+    else if(velocity>limit && gas>0)velocity=max(limit,velocity-dt*6);
+    else velocity=max(-8,min(limit,velocity+gas*dt*(braking?15:boost?18*power:8*power)));
     const rotation=steer*dt*max(-1,min(1,velocity/4))*1.65/(1+abs(velocity)*.034);
     const angle=yaw+rotation;
     const steps=max(1,Math.ceil(abs(velocity)*dt/.38));
     for(let i=0;i<steps;i++){
       const X=x+sin(angle)*velocity*dt/steps,Z=z-cos(angle)*velocity*dt/steps;
-      let hit=false;
+      let hit=false, pedestrian=false, relative=abs(velocity);
       for(const k of [-1.42,0,1.42]){
         const u=X+k*sin(angle),v=Z-k*cos(angle);
-        if((nearActor(u,v) && k*Math.sign(velocity)>=0)||solidAt(u,1,v,.85)||blocked(u,v)){hit=true;break}
+        if(k*Math.sign(velocity)>=0){
+          pedestrian=people.some(({root:o})=>o.visible&&hypot(u-o.position.x,v-o.position.z)<1.21);
+          if(pedestrian){hit=true;break}
+          const other=traffic.find(({obj:o})=>o.visible&&hypot(u-o.position.x,v-o.position.z)<2.15);
+          if(other){relative=abs(velocity-7.8*cos(angle+other.obj.rotation.y));hit=true;break}
+        }
+        const obstacle=checkpoint===3 ? abs(X+1600)>8 || Z< -3035 || Z>660 :
+          solidAt(u,1,v,.85)||blocked(u,v);
+        if(obstacle){hit=true;break}
       }
-      if(hit){velocity=0;break}
+      if(hit){
+        if(!pedestrian){
+          impact.hit(relative,steer*.7,velocity>=0?-2:2);
+          velocity=impact.health && relative>4 ? -Math.sign(velocity)*min(3,relative*.14) : 0;
+        }else velocity=0;
+        break;
+      }
       x=X;z=Z;yaw=angle;
     }
     player.position.set(x,0,z);player.rotation.y=-yaw;
-    player.userData.shell.rotation.z=steer*velocity*.0018;
+    player.userData.shell.rotation.z=steer*velocity*.0018+(impact.health===0?.075:0);
     for(const w of player.userData.tyres){w.rotation.x-=velocity*dt/.345;w.rotation.y=w.position.z<0?-steer*.4:0}
   }
   function update(dt){
@@ -240,5 +260,5 @@ function createStreet(){
     }
     if(!driving){ctx.fillStyle='#fb7829';ctx.fillRect(player.position.x-3/m,player.position.z-3/m,6/m,6/m)}
   }
-  return {reset,mount,start,horn,drive,update,overlay,player,walker,gait};
+  return {reset,mount,start,horn,drive,update,overlay,player,walker,gait,impact};
 }

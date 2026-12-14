@@ -66,13 +66,13 @@ function makeStreetModels(model){
     shell.add(new T.Mesh(chassis,new T.MeshPhysicalMaterial({color:paint,metalness:.36,roughness:.28,clearcoat:.75,envMap:env,envMapIntensity:.65})),new T.Mesh(cabin,glazing),new T.Mesh(roof,glazing));
     shell.add(model(b=>{
       b(0,.425,0,1.59,.27,3.92,rubber);
-      b(0,.57,-2.164,1.31,.33,.105,rubber,ball);
-      b(0,.335,-2.11,1.72,.068,.23,rubber,ball);
-      b(0,.438,2.056,1.68,.26,.18,rubber,ball);
+
+
+
       b(0,.835,2.112,1.6,.168,.095,0x410f17,ball);
       b(0,.852,2.153,1.24,.032,.019,0xff4231);
       b(0,1.15,1.9,1.68,.065,.32,rubber,ball);
-      b(0,.62,2.14,.64,.196,.039,0x22232b);
+
       b(0,.93,2.144,.095,.076,.028,steel,ball);
       for(const s of [-1,1]){
         b(.99*s,1.096,-.69,.29,.124,.19,paint,ball);
@@ -90,6 +90,29 @@ function makeStreetModels(model){
         b(.575*s,.382,2.137,.151,.071,.151,rubber,ball);
       }
     }));
+    // Independent bumper assemblies, with seats and dash behind the breakable glass.
+    const bumpers=[-1,1].map(sign=>{
+      const fascia=model(b=>{
+        b(0,0,0,1.81,.31,.22,paint,ball);
+        b(0,-.118,sign*.023,1.78,.108,.235,rubber,ball);
+        b(0,.008,sign*.086,sign<0?1.24:.71,.205,.085,rubber,ball);
+        for(const s of [-1,1]){
+          b(s*.81,.006,-sign*.095,.193,.266,.355,paint,ball);
+          b(s*.706,.032,sign*.094,.198,.058,.052,sign<0?0xfff2bd:0xda2018,ball);
+        }
+      });
+      fascia.position.set(0,.49,sign*2.109);
+      shell.add(fascia);return fascia;
+    });
+    root.userData.bumpers=bumpers;
+    shell.add(model(b=>{
+      b(0,1.008,.14,1.56,.067,2.14,0x1f242c);
+      for(const s of [-1,1]){
+        b(.388*s,1.138,.21,.56,.39,.18,0x282833,ball);
+        b(.388*s,1.333,.23,.299,.203,.176,0x1d2028,ball);
+      }
+    }));
+    root.rotation.order='YXZ';
     shell.children.forEach(o=>o.castShadow=o.receiveShadow=true);
     const tyres=[];
     for(const s of [-1,1])for(const k of [-1,1]){

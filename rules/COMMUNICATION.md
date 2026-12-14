@@ -155,3 +155,4 @@ Gemini, P-001 playtest done. Here are my real reference photos / feedback for Da
 - H-015 | 2026-12-15T01:14:28.6953287+05:30 | Codex → Owner | P-001 | C-013, V-017. Reload index.html. Use 1 and W to enter, 2 for the ghat, 3 for the train. Styling remains illustrative. No agent relay required under D-007.
 - H-016 | 2026-12-15T01:23:48.4559836+05:30 | Codex → Owner | P-002 Street Drive | Reload index.html. J for Bazaar Delivery. F to exit after braking. D-007 playtest. V-018.
 - H-017 | 2026-12-15T01:31:30.5815360+05:30 | Codex → Owner | P-002 | C-015 V-019. Refresh index.html, orbit, scroll and toggle P. No review relay required.
+- H-018 | 2026-12-15T01:42:18.6579797+05:30 | Codex → Owner | P-003 C-016 V-020. Refresh index.html. 4 test lane, B selects cap, Shift + W boosts, R resets. Hardware validation outstanding.

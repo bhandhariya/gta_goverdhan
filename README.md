@@ -10,3 +10,11 @@ Mapped roads, water, rails, platforms and some building footprints. Architecture
 J starts Bazaar Delivery at Daan Ghati. Follow the yellow rings in order. Brake in the fifth ring for ₹500 in-game. J cancels or starts another run. Reset and location jumps cancel deliveries. Cash lasts until reload.
 
 Drag to orbit the car, scroll to zoom, and press P to hide or restore the HUD. Local script models.js supplies custom car geometry and materials. Building details and NPC appearances are artistic approximations.
+
+## Boost and damage
+
+Press 4 for the separate simulated test lane, B to cycle the selected top speed (100, 200 or 300 km/h), and hold Shift + W to boost in a healthy car. Space brakes. Press 1 to return to town. The lane is outside the mapped area. Car exit is disabled on the test lane.
+
+Vehicle and wall collisions can dent the player's car, reduce engine power and produce sparks, sound and smoke. A moving train strike disables the car. R resets the location and vehicle, cancelling a delivery. Damage is a game approximation. Pedestrians trigger automatic stopping.
+
+[Surface sources](data/SOURCES.md). Render resolution capped at 1440 by 900, with 1024 shadow maps. Physical 2 GB testing still pending.

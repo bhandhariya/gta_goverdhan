@@ -6,11 +6,11 @@ This is a manual coordination record. Keep one current block. History belongs in
 
 - State — ACTIVE
 - Active agent — Codex
-- Task — P-002
+- Task — P-003
 - Stage — Build
 - Next agent — Owner
-- Last updated — 2026-12-15T01:38:16.9096305+05:30
-- Blocker or recovery note — None. C-015 ready, V-019.
+- Last updated — 2026-12-15T01:45:07.3872435+05:30
+- Blocker or recovery note — None. C-016 ready, V-020.
 
 ## Claim and release
 

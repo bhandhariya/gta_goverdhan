@@ -60,3 +60,4 @@ Record reversals as new entries. Distinguish workspace changes from releases.
 - C-013 | 2026-12-15T01:14:28.6953287+05:30 | Codex | P-001 | play.js, view1.jpg to view3.jpg — Fixed camera clearance, sky tracking and reversed gate edge. Updated arches, water, ghats, train, station signs and avatar. V-017.
 - C-014 | 2026-12-15T01:23:48.4559836+05:30 | Codex | P-002 Street Drive — street.js, play.js, index.html, README, screenshots. Drivable car, lane traffic, pedestrians, Hindi interactions, horn and checkpoint delivery with cash.
 - C-015 | 2026-12-15T01:31:30.5815360+05:30 | Codex | P-002 — models.js, street.js, play.js and index.html. Profiled car meshes, glass and rims, pedestrian gait, bazaar details, world-scale asphalt, curb gaps, camera zoom and photo mode. V-019.
+- C-016 | 2026-12-15T01:42:18.6579797+05:30 | Codex | P-003 — Added impact.js, data/surfaces.js and sources. Updated play.js, street.js, index.html, README and test records. V-020.
