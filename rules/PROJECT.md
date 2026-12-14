@@ -102,3 +102,4 @@ Open [Play 01](../index.html). Visit three locations, walk, switch to bike mode 
 - P-003 | Prototype extension — Shared photo textures, player-car impact deformation, train strikes and 100/200/300 km/h boost. Separate test lane excluded from map accuracy. Existing character protection remains.
 - P-004 | Two-car collision effects and clickable boost. Keep test lanes separate from town geography. Use limited debris pools and independent damage for struck cars.
 - P-005 | Speed-sensitive grip, handbrake drift and recovery, rear tyre marks, smoke and squeal. Practice arena separate from mapped streets.
+- P-006 | Cockpit, steering, speed instruments, camera and repair controls, 300 km/h boost default.

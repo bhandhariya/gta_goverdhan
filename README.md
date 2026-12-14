@@ -21,3 +21,6 @@ Both vehicles can deform, shed bumpers, lose glass and roll over depending on co
 
 ### Drift practice
 Press 6 for the separate practice arena. Accelerate with W to 70–100 km/h, turn with A or D and tap X to lock the rear wheels. Release X and steer gently the other way to recover. X cancels boost. Space brakes normally. R resets the car and clears skid effects. See Goverdhan-drift.mp4.
+
+### Driver view
+C or Cockpit / Chase switches camera while driving. K or Repair stops and restores a damaged car in place. R resets the checkpoint. For 300 km/h press 4 and click BOOST with a healthy car. Default boost target is 300. W alone tops out at 100. Speed uses vehicle velocity. Gear and RPM are illustrative. A rollover returns the camera to chase view.

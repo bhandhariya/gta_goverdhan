@@ -20,6 +20,7 @@ function createCockpit(){
       $('camera').textContent=active?'C · Chase':'C · Cockpit';
     }
     if(!active)return;
+    city.player.visible=false;
     // Right-hand driver eye, looking along the chassis rather than its velocity.
     const a=yaw+Math.max(-.65,Math.min(.65,orbit));
     cam.position.set(x+.38*cos(yaw),h+1.28,z+.38*sin(yaw));
@@ -54,6 +55,14 @@ function buildInterior(){
   }
   function shape(path,color){g.fillStyle=color;g.fill(new Path2D(path))}
   function rect(x,y,w,h,r,color){g.fillStyle=color;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+  for(const side of [-1,1]){
+    g.save();g.scale(side,1);
+    shape('M1280 0 H790 L625 550 H1280Z',gradient(0,540,'#21252a','#45474c','#131619'));
+    shape('M790 0 L625 550 H641 L810 0Z','#090d12');
+    shape('M810 0 L641 550 H653 L831 0Z','#616467');
+    g.restore();
+  }
+  shape('M-1280 0 H1280 V80 Q0 -12 -1280 80Z',gradient(0,65,'#08090a','#393c41'));
   // Painted bonnet, cowl and stitched dashboard.
   shape('M-1100 640 Q-450 471 360 523 L1200 640Z',gradient(510,50,'#ffaf72','#ed5511','#5f240e'));
   shape('M-1280 552 Q-350 503 1280 570 V900 H-1280Z',gradient(524,170,'#69737c','#282f38','#0a0d12','#353941'));
@@ -74,7 +83,7 @@ function buildInterior(){
   rect(-272,564,544,270,98,'#070c11');
   const gauges=layer(520,226,680,10),d=gauges.g;
   function dial(x,value,limit,step,label){
-    d.save();d.translate(x,111);
+    d.save();d.translate(x,129);d.scale(.86,.86);
     function arc(r,a,b,color,width){d.strokeStyle=color;d.lineWidth=width;d.beginPath();d.arc(0,0,r,a,b);d.stroke()}
     const start=2.34,end=7.08,angle=start+(end-start)*value/limit;
     arc(95,0,Math.PI*2,'#757e87',4);arc(91,start,end,'#2b3c48',6);
@@ -94,16 +103,16 @@ function buildInterior(){
   function part(geo,mat,x,y,z){
     const obj=new T.Mesh(geo,mat);obj.position.set(x,y,z);wheel.add(obj);return obj;
   }
-  part(new T.TorusGeometry(245,27,20,96),leather,0,0,0);
-  part(new T.TorusGeometry(224,1.6,6,90),new T.MeshBasicMaterial({color:0xcb6937}),0,0,17);
-  const stripe=part(new T.TorusGeometry(245,27.5,20,6,.065),new T.MeshStandardMaterial({color:0xff6c17}),0,0,0);
+  part(new T.TorusGeometry(307,27,20,96),leather,0,0,0);
+  part(new T.TorusGeometry(286,1.6,6,90),new T.MeshBasicMaterial({color:0xcb6937}),0,0,17);
+  const stripe=part(new T.TorusGeometry(307,27.5,20,6,.065),new T.MeshStandardMaterial({color:0xff6c17}),0,0,0);
   stripe.rotation.z=Math.PI/2-.0325;
   for(const a of [0,Math.PI,-Math.PI/2]){
     const arm=new T.Group();wheel.add(arm);arm.rotation.z=a;
-    for(const [w,h,y,z,m] of [[173,60,0,0,leather],[164,8,-24,28,metal],[62,30,2,30,metal],[57,26,2,33,leather]]){
-      const o=part(new T.BoxGeometry(w,h,6),m,155,y,z);arm.add(o);
+    for(const [w,h,y,z,m] of [[242,60,0,0,leather],[236,8,-24,28,metal],[62,30,2,30,metal],[57,26,2,33,leather]]){
+      const o=part(new T.BoxGeometry(w,h,6),m,182,y,z);arm.add(o);
     }
-    for(let j=-1;j<=1;j++)arm.add(part(new T.BoxGeometry(9,2,2),metal,155+j*16,3,38));
+    for(let j=-1;j<=1;j++)arm.add(part(new T.BoxGeometry(9,2,2),metal,182+j*16,3,38));
   }
   function hub(r,z,mat){
     const o=part(new T.CylinderGeometry(r,r+5,17,64),mat,0,0,z);o.rotation.x=Math.PI/2;o.scale.z=.79;
@@ -117,11 +126,11 @@ function buildInterior(){
     dash.mesh.scale.x=Math.max(1,half/1280);
     wheel.rotation.z=-steer*1.18;
     const gear=velocity<-.1?'R':speed?'D'+Math.min(6,1+Math.floor(speed/51)):'N';
-    const key=gear+speed+city.impact.health;
+    const key=[gear,speed,city.impact.health].join("/");
     if(last!==key){
       last=key;d.clearRect(0,0,520,226);d.textAlign='center';
-      dial(105,Math.min(8,.85+(speed%51)*.115+speed*.005),8,1,'×1000 rpm');
-      dial(415,speed,320,40,'km/h');
+      dial(120,Math.min(8,.85+(speed%51)*.115+speed*.005),8,1,'×1000 rpm');
+      dial(400,speed,320,40,'km/h');
       d.fillStyle='#ff9844';d.font='bold 24px Arial';d.fillText(gear,260,62);
       d.fillStyle='white';d.font='bold 53px Arial';d.fillText(speed,260,121);
       d.font='bold 14px Arial';d.fillStyle='#acbdc6';d.fillText('km/h',260,143);

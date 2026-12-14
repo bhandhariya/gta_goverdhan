@@ -158,3 +158,4 @@ Gemini, P-001 playtest done. Here are my real reference photos / feedback for Da
 - H-018 | 2026-12-15T01:42:18.6579797+05:30 | Codex → Owner | P-003 C-016 V-020. Refresh index.html. 4 test lane, B selects cap, Shift + W boosts, R resets. Hardware validation outstanding.
 - H-019 | 2026-12-15T01:50:34.3541018+05:30 | Codex → Owner | P-004 | Reload index.html. Use 5, choose speed and click BOOST. R resets. View Goverdhan-crash.mp4. D-007 playtest.
 - H-020 | 2026-12-15T01:57:57.6448485+05:30 | Codex → Owner | P-005 C-018 V-022. Reload index.html. Press 6, W then A/D with X, release and countersteer. See Goverdhan-drift.mp4. D-007 playtest.
+- H-021 | 2026-12-15T02:05:36.1682395+05:30 | Codex → Owner | P-006 D-007 playtest. Reload, C for driver view, 4 then BOOST, K repairs damage in place. Goverdhan-cockpit.mp4.

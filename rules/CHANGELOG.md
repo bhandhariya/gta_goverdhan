@@ -63,3 +63,4 @@ Record reversals as new entries. Distinguish workspace changes from releases.
 - C-016 | 2026-12-15T01:42:18.6579797+05:30 | Codex | P-003 — Added impact.js, data/surfaces.js and sources. Updated play.js, street.js, index.html, README and test records. V-020.
 - C-017 | 2026-12-15T01:50:34.3541018+05:30 | Codex | P-004 | crash.js, models.js, street.js, impact.js, play.js, index.html and README. Breakaway bumpers, glass shards, rollover, traffic damage, test lane and dashboard boost. V-021.
 - C-018 | 2026-12-15T01:57:57.6448485+05:30 | Codex | P-005 handling.js, play.js, street.js, index.html, README and replay. Steering, lateral slip, X handbrake, capped tyre trails and smoke, camera, drift score and practice arena.
+- C-019 | 2026-12-15T02:05:36.1682395+05:30 | Codex P-006 cockpit.js and driving integration, camera and repair buttons, 300 selected on load, demo and controls.
