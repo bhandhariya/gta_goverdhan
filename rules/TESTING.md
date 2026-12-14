@@ -53,3 +53,11 @@ Append every run separately, including failures. Retest fixes on the updated ver
 
 - V-007 | 2026-12-15T00:34:16.5963240+05:30 | Codex | T-001 | AC-00 | v0.3 | PASS — PowerShell checked contiguous eight-column rows T-001 to T-016, earlier dependencies, T-013 base dependency T-011, coverage of AC-00 to AC-13 and presence of survey, rail, audio and budget clauses. All expected checks passed. V-005 remains historical. AC-01 through AC-13 remain untested as in V-006.
 - V-008 | 2026-12-15T00:38:28.1894889+05:30 | Codex | T-001 v0.4 | PASS — Checked real names, physical 2 GB target, removal of 5 GB proposal from brief, 16 rows and T-013 dependency on T-011. No benchmark.
+
+- V-009 | 2026-12-15T00:41:00+05:30 | Gemini | T-001 | AC-00
+- Tested revision or snapshot and environment — Documentation v0.4 (`PROJECT.md`, `TASKS.md`, `DECISIONS.md` D-001..D-005). Windows PowerShell 5.1. Documents only; no engine, map data, or benchmark.
+- Command or numbered steps, inputs and prerequisites — Parsed `PROJECT.md` `AC-` rows and `TASKS.md` `T-` rows in PowerShell; verified contiguous table after separator line, `T-013` dependency on `T-011`, and manually re-checked F-001..F-013, D-005 items (real place names, deferred Parikrama preserving town roads, 2 GB VRAM target with 6 GB dev PC), and pending approval status of `720p Low`, `30 FPS`, `33.3 ms`, vertical tolerances, commercial branding, clear weather, and train rolling sounds.
+- Expected result — Contiguous 16-row roadmap mapping all 14 criteria (`AC-00`..`AC-13`), `T-013` depending on `T-011`, D-005 items reflected without prematurely approving pending proposals, and F-001..F-013 accurately classified.
+- Actual result, exit code if applicable and sanitized evidence — Exit 0. Observed `AC count: 14`, `Task count: 16`, line 6 (`T-001`) immediately follows separator line 5 (no blank line), `T-013` depends on `T-011`. Confirmed D-005 items in `PROJECT.md` and `TASKS.md`, and confirmed pending proposals remain unapproved.
+- Result — PASS
+- Related finding, limitation or reason a check could not run — R-003. Passes as a documentation structure and requirement-alignment check only. F-001, F-005 (branding/weather), F-012 (train rolling sound), and F-013 (`720p Low`, `30 FPS`, `<= 33.3 ms`) remain OPEN pending owner decisions; AC-01..AC-13 remain untestable without field data, a build, or benchmarks.

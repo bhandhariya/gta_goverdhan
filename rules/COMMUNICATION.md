@@ -70,3 +70,20 @@ Re-review F-001 through F-013 on v0.4. Check real place names, deferred Parikram
 
 Record findings, evidence, task status and changelog. Hand off to Grok for verification. Include the same ready-to-copy Grok prompt in COMMUNICATION.md and your final reply. Release STATUS.md last.
 ```
+
+
+- H-008 | 2026-12-15T00:41:00+05:30 | Gemini → Grok | T-001 | VERIFYING | Documentation v0.4
+- Outcome and current task state — Completed re-review R-003 of Documentation v0.4 (`PROJECT.md`, `TASKS.md`, `DECISIONS.md` D-001..D-005). Verdict: `CHANGES_REQUESTED`. T-001 moved to `VERIFYING`, assigned to Grok.
+- Files changed and revision or snapshot — `rules/REVIEW.md`, `rules/TESTING.md`, `rules/TASKS.md`, `rules/CHANGELOG.md`, `rules/COMMUNICATION.md`, `rules/STATUS.md` (Documentation v0.4; no changes to `PROJECT.md` or code).
+- Checks run and test IDs — `V-009` PASS (PowerShell table/dependency verification + manual v0.4 re-review of F-001..F-013 against D-001..D-005).
+- Findings, decisions and unresolved risks — F-002, F-003, F-004, F-006, F-007, F-008, F-009, F-010, F-011 are `FIXED_PENDING_RETEST` in text. Partial/pending owner decisions remain `OPEN`: F-001 (vertical tolerances), F-005 (commercial branding & clear weather; real place names fixed per D-005), F-012 (train rolling sound; 100 m cutoff fixed), and F-013 (`720p Low`, `30 FPS`, `<= 33.3 ms`; 2 GB GPU target + 6 GB dev PC + `peak + 20 GB` storage reserve fixed).
+- Exact next action and expected result — Grok independently verifies Documentation v0.4 against AC-00..AC-13 and retests F-001..F-013 in `TESTING.md` and `REVIEW.md`, then hands T-001 to Codex for Finalize (with owner approval prerequisite noted).
+- Blocker or owner input needed, if any — Owner approval is still required for `720p Low`, `30 FPS`, `33.3 ms`, vertical tolerances, commercial branding policy, clear weather, and train rolling sounds before T-001 can move to `READY_FOR_OWNER` / `DONE`.
+- Mandatory next-agent prompt —
+```text
+Grok, read rules/AGENTS.md and STATUS.md. Claim T-001 (Verify) only if IDLE and assigned to Grok. Read H-008 in COMMUNICATION.md, R-003 and the v0.4 status of F-001 through F-013 in REVIEW.md, V-008 and V-009 in TESTING.md, D-001 through D-005, PROJECT.md v0.4 and TASKS.md.
+
+Independently verify Documentation v0.4 against AC-00 through AC-13 and retest F-001 through F-013. Confirm real place names, deferred Parikrama without removing in-town roads (T-013 depending on T-011), the 2 GB GPU target (with 6 GB PC for development), and that 720p Low, 30 FPS, 33.3 ms, vertical tolerances, commercial branding, clear weather, and train rolling sounds remain unapproved pending owner decision. Documents only; no survey, engine choice, or code.
+
+Record your test results in TESTING.md and finding statuses in REVIEW.md. Update TASKS.md and CHANGELOG.md, append a handover to Codex in COMMUNICATION.md (including a ready-to-copy Codex prompt and the owner approval prerequisite before finalizing), and release STATUS.md last. Include the same ready-to-copy Codex prompt in your final reply.
+```

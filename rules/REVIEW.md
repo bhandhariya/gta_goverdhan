@@ -131,3 +131,23 @@ Latest planning status below supersedes prior status for the listed specificatio
 - OPEN — F-001 elevation proposals, F-003 optional loop inclusion, F-005 signage and weather, F-012 train sound and F-013 performance figures await owner decisions under D-004. Dependency bypass, 100 m silence and storage preflight are written for retest.
 - V-007 checks document structure only. Gemini to reassess all thirteen findings, then Grok to verify independently.
 - v0.4 D-005 | F-003 deferred scope FIXED_PENDING_RETEST. F-005 and F-013 partially addressed by real names and 2 GB target. Remaining proposals need review.
+
+- Review ID R-003 | 2026-12-15T00:41:00+05:30 | Gemini | T-001 | Documentation v0.4
+- Scope inspected and checks performed — Re-reviewed `PROJECT.md` (v0.4), `TASKS.md` (T-001..T-016), `DECISIONS.md` (D-001..D-005), `REVIEW.md` (R-001, R-002, v0.3/v0.4 remediation), `TESTING.md` (V-004..V-008), and `COMMUNICATION.md` (H-005..H-007) against F-001 through F-013. Verified real place names, deferred Parikrama preserving in-town roads (`T-013` depends on `T-011`), 2 GB VRAM target with 6 GB development PC, and unapproved status of `720p Low`, `30 FPS`, `33.3 ms`, vertical tolerances, commercial branding, clear weather, and train rolling sound. Documents only; no survey, engine choice, or code.
+- Verdict — CHANGES_REQUESTED
+- Finding IDs, limitations and untested areas — Specification gaps in F-002, F-003, F-004, F-006, F-007, F-008, F-009, F-010, and F-011 are addressed in v0.4 text (`FIXED_PENDING_RETEST` by Grok). F-001 (vertical tolerances), F-005 (commercial branding and clear weather), F-012 (train rolling sound), and F-013 (`720p Low`, `30 FPS`, `<= 33.3 ms`) remain `OPEN` pending owner approval under D-004/D-005 (with their non-numeric/structural parts fixed in text). All runtime, field-survey, and benchmark checks remain untested until later tasks.
+
+- Finding re-review R-003 | 2026-12-15T00:41:00+05:30 | Gemini | v0.4
+  - F-001 — Spec text fixed (elevation model, spot heights, datum, proposed tolerances in `PROJECT.md` §"Survey and sector checks" and AC-02); numeric vertical tolerances remain `OPEN` pending owner approval under D-004/D-005.
+  - F-002 — `FIXED_PENDING_RETEST`. `EPSG:32643`, double precision, fixed origin, sector offsets, and seam rebasing/round-trip tests are specified in `PROJECT.md` and `T-005`.
+  - F-003 — `FIXED_PENDING_RETEST`. Both Parikrama circuits are deferred per D-005 while explicitly preserving all in-town roads/landmarks; `T-013` depends on `T-011` (not `T-012`); `T-003` defines the public shot-list and reshoot/unverified fallback protocol.
+  - F-004 — `FIXED_PENDING_RETEST`. PBR baseline, texel densities (512/256/128 px/m), day/evening lighting comparison, and `T-004` comparison are specified.
+  - F-005 — Partial: real locally verified place names are approved per D-005 and specified in `PROJECT.md` and AC-04 (`FIXED_PENDING_RETEST`); commercial branding substitution and clear-weather-only scope remain `OPEN` pending owner decision.
+  - F-006 — `FIXED_PENDING_RETEST`. Tiers 1–3 and the `T-009` pre-expansion asset-count and memory-budgeting gate are specified.
+  - F-007 — `FIXED_PENDING_RETEST`. Single-width lane admission, pedestrian yield, 2-vehicle queue cap, 1 per 2 m² pedestrian cap, and 10 s deadlock recovery are specified.
+  - F-008 — `FIXED_PENDING_RETEST`. `T-002` publishes numbered sectors `S-001` onward and `T-013`/`T-016` require all included sectors to pass `AC-01`..`AC-04` (and `AC-11` for rail sectors).
+  - F-009 — `FIXED_PENDING_RETEST`. Non-injury obstacle/track collision rules, Low/Med/High presets, Hindi/English localization with scalable text, atomic versioned saves with backup recovery, and clean offline install checks are specified.
+  - F-010 — `FIXED_PENDING_RETEST`. `TASKS.md` is a single contiguous 16-row table.
+  - F-011 — `FIXED_PENDING_RETEST`. `AC-02` reserves six distinct rail checkpoints and `T-003` next action matches its railway/station outcome.
+  - F-012 — Partial: 100 m emitter fade-to-zero distance is specified (`FIXED_PENDING_RETEST`); train rolling sound inclusion remains `OPEN` (defaults off, pending owner approval).
+  - F-013 — Partial: physical 2 GB GPU target (with 6 GB PC for development) and pre-install/import `peak + 20 GB` storage reserve are specified (`FIXED_PENDING_RETEST`); `720p Low`, `30 FPS`, and `<= 33.3 ms` remain `OPEN` (explicitly marked pending owner approval).
