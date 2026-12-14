@@ -52,7 +52,7 @@ function makeImpact(player,say,isTraffic=false){
       const t=i/ac.sampleRate;
       a[i]=force*((Math.random()*2-1)*.45*Math.exp(-12*t)+.44*sin(410*t-320*t*t)*Math.exp(-10*t));
     }
-    const src=ac.createBufferSource();src.buffer=buf;src.connect(ac.destination);src.start();
+    const src=ac.createBufferSource();src.buffer=buf;const vol=ac.createGain();vol.gain.value=max(0,1-hypot(player.position.x-x,player.position.z-z)/100);src.connect(vol).connect(master);src.start();
   }
   function hit(speed,side,front,rail=false){
     if(health<=0||(!rail&&cooldown>0)||speed<1.8)return;

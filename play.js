@@ -8,7 +8,7 @@ renderer.shadowMap.type = T.PCFSoftShadowMap;
 renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.06;
 
-function minPixelRatio(){return Math.min(1,1440/innerWidth,900/innerHeight)}
+function minPixelRatio(){return Math.min(1,[1280,1920,2560][prefs.quality]/innerWidth,[720,1080,1440][prefs.quality]/innerHeight)}
 function resize() {
   // Bound the internal render area even on high-DPI monitors.
   renderer.setPixelRatio(minPixelRatio());
@@ -270,11 +270,24 @@ function part(x, y, z, w, h, d, c, r = 0, g = cube, parent = null, matKey = 'lit
   }
   if (y+h/2>.85 && y-h/2<4.2 && (g===cube || g===cyl) && w>.1 && d>.1)
     indexSolid(x,y,z,w,h,d,r);
-  helper.position.set(x, y, z);
+  if(d>20&&d<3500&&w<20&&abs(x)<1150){
+    const n=Math.ceil(d/12);
+    for(let j=0;j<n;j++){
+      const u=d*((j+.5)/n-.5);
+      part(x+sin(r)*u,y,z+cos(r)*u,w,h,d/n+.03,c,r,g,parent,matKey);
+    }
+    return;
+  }
+  helper.position.set(x, y+relief(x,z), z);
   helper.rotation.set(0, r, 0);
+  if(d>=2&&d<20&&h<.3){
+    const dx=sin(r)*d/2,dz=cos(r)*d/2;
+    helper.rotateX(-Math.atan((relief(x+dx,z+dz)-relief(x-dx,z-dz))/d));
+    helper.rotateZ(Math.atan((relief(x+1*cos(r),z-sin(r))-relief(x-cos(r),z+sin(r)))/2));
+  }
   helper.scale.set(w, h, d);
   helper.updateMatrix();
-  const key = matKey + '|' + g.uuid;
+  const key = matKey + '|' + g.uuid + (abs(x)>1100?'|test':z<-1400?'|north':z<-600?'|mid':'|core');
   if (!batches.has(key)) batches.set(key, { g, m: matMap[matKey], items: [] });
   batches.get(key).items.push([helper.matrix.clone(), c]);
 }
@@ -288,7 +301,7 @@ function flush() {
       mesh.setMatrixAt(i, tr);
       mesh.setColorAt(i, new T.Color(c));
     });
-    scene.add(mesh);
+    mesh.computeBoundingSphere(); scene.add(mesh);
   }
   batches.clear();
 }
@@ -348,7 +361,7 @@ function polygon(p, h, c, y = 0, mat = null) {
   }
   const o = new T.Mesh(g, m);
   o.rotation.x = -PI / 2;
-  o.position.y = y;
+  o.position.y = y+relief(p[0][0],p[0][1]);
   o.castShadow = true;
   o.receiveShadow = true;
   scene.add(o);
@@ -357,11 +370,14 @@ function polygon(p, h, c, y = 0, mat = null) {
 
 // Ground plane with procedural earthy texture
 const ground = new T.Mesh(
-  new T.PlaneGeometry(5800, 6200),
+  new T.PlaneGeometry(5800, 6200,290,310),
   new T.MeshStandardMaterial({ map: texGround, roughness: 0.96, metalness: 0.0 })
 );
 ground.rotation.x = -PI / 2;
 ground.position.set(0, -0.08, -1200);
+const groundPoints=ground.geometry.attributes.position;
+for(let i=0;i<groundPoints.count;i++)groundPoints.setZ(i,relief(groundPoints.getX(i),-1200-groundPoints.getY(i)));
+ground.geometry.computeVertexNormals();
 ground.receiveShadow = true;
 scene.add(ground);
 
@@ -475,7 +491,7 @@ function tower(x, z, h, scale = 1) {
 }
 
 // ============================================================================
-// REAL 1:1 SHRI DAAN GHATI MANDIR (Exact OSM Polygon 673308052)
+// Daan Ghati study, OSM polygon 673308052. Facade dimensions pending survey.
 // ============================================================================
 if (town.danGhati && town.danGhati.length > 3) {
   const dg = town.danGhati;
@@ -538,6 +554,17 @@ if (town.danGhati && town.danGhati.length > 3) {
   // Gate lintel & upper cornice
   gLocal(0, 5.6, 0, 10.4, 1.4, 1.5, 0xe3995f);
   gLocal(0, 6.5, 0, 11.0, 0.45, 1.9, 0xf7d79d);
+  // Reference DG-01: pierced parapet, arcade and overhanging rock relief.
+  for(let i=-24;i<=24;i++)gLocal(i*.21,6.93,.78,.12,.57,.2,0xf4ce99);
+  gLocal(0,7.25,.78,10.8,.15,.28,0xffdcaa);
+  for(let j=0;j<6;j++)for(let i=-9+j;i<=9-j;i++){
+    const t=sin(i*34+j*12);
+    gLocal(i*.51,9.1+j*.34+t*.09,-.2+j*.17,1.09,.88,2.1+t*.36,t>.1?0x866042:0xb48757,leaf);
+  }
+  for(let i=-3;i<=3;i++){
+    gLocal(i*.87,7.9,.22,.61,1.32,.45,[0x9c4633,0xe4ac38,0x3d786b,0x417ca5][abs(i)],cone);
+    gLocal(i*.87,8.58,.22,.35,.4,.36,0xbd8858,leaf);
+  }
   // Marigold garland & brass bell at gate
   for (let u = -3.0; u <= 3.0; u += 0.6) {
     gLocal(u, 4.65 - abs(u) * 0.08, 0.72, 0.34, 0.34, 0.34, abs(floor(u * 2)) % 2 ? 0xff8c1a : 0xffcc1a, leaf, 'foliage');
@@ -728,6 +755,10 @@ for (const [x, z, a, b, l, w] of roads) {
           local(u, 1.12, 3.9, 0.55, 0.2, 0.45, u === 0 ? 0xff9c24 : 0xe8b84b, cube, 'metal');
         }
       }
+      if(detailed){
+        for(let k=0;k<12;k++)local(-2.18,1.2+.11*k,3.78,1.79,.097,.15,k%3?0x687578:0x4f595b,cube,'metal');
+        for(let k=0;k<8;k++)local(3.44+.17*sin(k),.23+.32*k,3.65,.29+.2*cos(k),.27,.04,0x997053,cube,'masonry');
+      }
       // Cloth awning / chhajja
       const awning=awningColors[floor(rand()*awningColors.length)];
       local(0,2.93,4.35,7.6,.12,1.75,awning);
@@ -863,7 +894,11 @@ for(const side of [-1,1]){
   }
 }
 for(const Z of [-3038,663])part(-1600,1.2,Z,19,2.4,.65,0xc3552a);
+const humps=[[-79,24,-1.57],[103,95,1.095]];
+for(const [u,v,r] of humps)for(let j=-5;j<=5;j++)
+ part(u+cos(r)*j,.048,v-sin(r)*j,.98,.095,1.15,j%2?0xf8cf4a:0x2a2928,r);
 flush();
+const crossing=setupCrossing(),reflectLake=reflectedLake();
 
 // Train, Hero & Bike
 const train = new T.Group(), bike = new T.Group();
@@ -917,7 +952,7 @@ const bag=new T.SphereGeometry(.5,14,10);
 body(0,1.136,.163,.326,.441,.201,0x613f32,bag);
 body(0,1.045,.235,.265,.181,.11,0xa76c43,bag);
 function jump(i) {
-  driving=false;
+  journey?.cancel(); driving=false;
   checkpoint=i; city.reset(); orbit=0; cameraZoom=1;
   if (i === 2) { clock = 0; last = -1; }
 
@@ -933,13 +968,13 @@ jump(0);
 
 function audio() {
   if (ac) return;
-  ac = new AudioContext();
+  ac = new AudioContext();master=ac.createGain();master.gain.value=muted?0:prefs.volume;master.connect(ac.destination);
   function tone(f) {
     const o = ac.createOscillator(), g = ac.createGain();
     o.type = 'triangle';
     o.frequency.value = f;
     g.gain.value = 0;
-    o.connect(g).connect(ac.destination);
+    o.connect(g).connect(master);
     o.start();
     return [o, g.gain];
   }
@@ -949,24 +984,24 @@ function audio() {
 
 onkeydown = e => {
   audio();
-  keys[e.code] = true;
+  const code=mapped(e.code);keys[code] = true;
   if (e.repeat) return;
-  if (e.code === 'Space') { e.preventDefault(); city.impact.cancel(); }
-  if (e.code === 'KeyC') cockpit.toggle();
-  if (e.code === 'KeyK') cockpit.repair();
-  if (e.code === 'KeyP') document.body.classList.toggle('photo');
-  if (e.code === 'KeyF' && checkpoint<3) city.mount();
-  if (e.code === 'KeyX' && driving) city.impact.cancel();
-  if (e.code === 'KeyB' && driving) city.impact.cycle();
-  if (e.code === 'KeyJ') city.start();
-  if (e.code === 'KeyH') city.horn();
-  if (e.code === 'KeyE' && !driving) { ride = !ride; velocity = 0; }
-  if (e.code === 'KeyR') jump(checkpoint);
-  if (e.code === 'KeyM') { big = !big; $('radar').classList.toggle('big', big); }
-  if (e.code === 'KeyV') muted = !muted;
+  if (code === 'Space') { e.preventDefault(); city.impact.cancel(); }
+  if (code === 'KeyC') cockpit.toggle();
+  if (code === 'KeyK') cockpit.repair();
+  if (code === 'KeyP') {prefs.hidden=!prefs.hidden;$('hidden').checked=prefs.hidden;applyPrefs();}
+  if (code === 'KeyF' && checkpoint<3) city.mount();
+  if (code === 'KeyX' && driving) city.impact.cancel();
+  if (code === 'KeyB' && driving) city.impact.cycle();
+  if (code === 'KeyJ') city.start();
+  if (code === 'KeyH') city.horn();
+  if (code === 'KeyE' && !driving) { ride = !ride; velocity = 0; }
+  if (code === 'KeyR') jump(checkpoint);
+  if (code === 'KeyM') { big = !big; $('radar').classList.toggle('big', big); }
+  if (code === 'KeyV'){muted=!muted;$('mute').checked=muted;applyPrefs();saveGame()}
   if (['1', '2', '3', '4', '5', '6'].includes(e.key)) jump(+e.key - 1);
 };
-onkeyup = e => keys[e.code] = false;
+onkeyup = e => keys[mapped(e.code)] = false;
 onblur = () => { city.impact.cancel(); keys = {}; drag = false; ac?.suspend(); };
 onfocus = () => ac?.resume();
 $('game').onpointerdown = () => { audio(); drag = true; };
@@ -996,10 +1031,10 @@ function radar() {
   for (const p of town.water) draw(p, '#3288a0');
   for (const [p, w] of town.roads) draw(p, '#9dafa6', max(w, 1 / m));
   for (const p of town.rail) draw(p, '#f5a76e', 2 / m);
-  for (const [i, [u, v]] of spots.entries()) {
+  for (const [i, [u, v]] of journey.places.entries()) {
     ctx.fillStyle = '#ffd777';
     ctx.font = 'bold ' + 16 / m + 'px Arial';
-    ctx.fillText(i + 1, u, v);
+    ctx.fillText(i + 1, u, v);if(big){ctx.font='bold '+11/m+'px Segoe UI';ctx.fillText(journey.places[i][prefs.hi?3:2],u+12/m,v+5/m)}
   }
   if(checkpoint===5){
     ctx.strokeStyle='#d9ba72';ctx.lineWidth=1.5/m;
@@ -1008,7 +1043,7 @@ function radar() {
     }
     ctx.strokeRect(1440,-210,420,420);
   }else if(checkpoint>=3)draw([[-1600,660],[-1600,-3038]],'#c6cbca',18);
-  city.overlay(ctx,m);
+  city.overlay(ctx,m);journey.overlay(ctx,m);
   ctx.translate(x, z);
   ctx.rotate(yaw);
   ctx.scale(1 / m, 1 / m);
@@ -1016,32 +1051,52 @@ function radar() {
 }
 
 let prev = performance.now(), last = -1;
+initSettings();
 function frame(now) {
   const dt = min(0.053, (now - prev) / 1000);
   prev = now;
+  if($('panel').open){requestAnimationFrame(frame);return}
+  if(now-lastSave>8000){saveGame();lastSave=now}
   clock += dt;
+  const t = (clock + 51) % 96;
+  const dist = t < 56 ? -970 * (1 - t / 56) ** 2 : t < 64 ? 0 : 560 * ((t - 64) / 32) ** 2;
+  crossing.update(dist,dt);
   const key = (a, b) => Number(!!(keys[a] || keys[b]));
   city.update(dt);
   if(driving){
     city.drive(dt,key('KeyD','ArrowRight')-key('KeyA','ArrowLeft'),key('KeyW','ArrowUp')-key('KeyS','ArrowDown'));
   }else{
-    yaw += (key('KeyD', 'ArrowRight') - key('KeyA', 'ArrowLeft')) * dt * (ride ? 1.72 : 2.35);
+    yaw += (key('KeyD', 'ArrowRight') - key('KeyA', 'ArrowLeft')) * dt * (ride ? min(1.92,5/(1+abs(velocity)*.35)) : 2.35);
   const move = key('KeyW', 'ArrowUp') - key('KeyS', 'ArrowDown');
   velocity += ((ride ? (move < 0 ? 6 : 19) : keys.ShiftLeft ? 8 : 4) * move - velocity) * min(1, dt * (ride ? 3 : 14));
+  if(ride&&keys.Space)velocity=Math.sign(velocity)*max(0,abs(velocity)-dt*22);
+  if((ride&&noMotor(x+sin(yaw)*velocity*dt,z-cos(yaw)*velocity*dt))||crossing.stop(x+sin(yaw)*velocity*dt,z-cos(yaw)*velocity*dt))velocity=0;
   const dx = sin(yaw) * velocity * dt, dz = -cos(yaw) * velocity * dt;
-  if (dx && !blocked(x + dx, z)) x += dx;
-  if (dz && !blocked(x, z + dz)) z += dz;
+  if ((dx||dz)&&!blocked(x + dx, z)) x += dx;
+  if ((dx||dz)&&!blocked(x, z + dz)) z += dz;
 
   }
   let height = town.platforms.some(p => inside(x, z, p)) ? 0.29 : 0;
   if (town.danGhati && inside(x, z, town.danGhati)) height = 0.46;
   if (x > 39 && x < 81 && z < -237 && z > -260) height = min((z + 260) * 0.08, max(0, (-237 - z) * 0.16));
 
+  let rise=0;
+  for(const [u,v,r] of humps){
+    const a=(x-u)*cos(r)-(z-v)*sin(r),b=(x-u)*sin(r)+(z-v)*cos(r);
+    if(abs(a)<5.5&&abs(b)<1.8)rise=.055*(1+cos(b*PI/1.8));
+  }
+  height+=relief(x,z)+rise;
+  if(driving&&!city.impact.damage.flipped){
+    city.player.position.y=relief(x,z)+rise;
+    city.player.userData.shell.rotation.x+=rise*.48*sin(clock*14);
+  }
   hero.position.set(x, height + (ride ? 0.19 : 0), z);
   bike.position.set(x, height, z);
 
   hero.rotation.y = bike.rotation.y = -yaw;
   bike.visible = ride;
+  bike.rotation.z=ride?(key('KeyA','ArrowLeft')-key('KeyD','ArrowRight'))*min(.32,abs(velocity)*.03):0;
+  bike.rotation.x=ride?rise*.7+(keys.Space&&velocity>1?-.08:0):0;
   city.gait(limbs,clock*10,min(1,abs(velocity)*.22));
   if(ride)limbs.forEach((o,i)=>{
     o.rotation.x=i%2?1.13:1.08;
@@ -1050,15 +1105,15 @@ function frame(now) {
 
   // Follow player with directional shadow frustum for crisp local shadows
   sun.target.position.set(x, 0, z);
-  sun.position.set(x - 45, 78, z + 52);
+  sun.position.set(x - 45, prefs.evening?23:78, z + 52);
 
-  const t = (clock + 19) % 64;
-  const dist = t < 24 ? -390 * (1 - t / 24) ** 2 : t < 32 ? 0 : 560 * ((t - 32) / 32) ** 2;
+
   train.position.set(-103 + sin(railAngle) * dist, 0, -2818 - cos(railAngle) * dist);
 
-  const trainSpeed=t<24?32.5*(1-t/24):t<32?0:35*(t-32)/32;
+  const trainSpeed=t<56?34.642857*(1-t/56):t<64?0:35*(t-64)/32;
   city.impact.trainContact(trainSpeed);
   if (ac) {
+    master.gain.setTargetAtTime(muted?0:prefs.volume,ac.currentTime,.02);
     motor[0].frequency.value = (driving?40:52) + abs(velocity) * (driving?2.6:4);
     motor[1].setTargetAtTime(((driving && city.impact.health) || ride) && !muted ? 0.042 : 0, ac.currentTime, 0.05);
     let near = Infinity;
@@ -1096,7 +1151,7 @@ function frame(now) {
   skyDome.position.copy(cam.position);
   waterTime.value=clock;
 
-  if (clock - last > 0.125) {
+  if (clock - last > 0.125 || last>clock) {
     last = clock;
     radar();
     const ds = spots.map(([a, b]) => hypot(x - a, z - b));
@@ -1105,11 +1160,12 @@ function frame(now) {
     $('place').textContent = checkpoint===5?'Drift arena':checkpoint===4?'Crash test':checkpoint===3?'Speed test':ds[idx] < 100 ? spots[idx][3] : 'गोवर्धन';
     $('hud').textContent = (driving ? 'Car' : ride ? 'Bike' : 'Walk') + '   •   ' + visited.size + '/3 places   •   ' + (muted ? 'Muted' : 'Sound on');
     $('tip').textContent = checkpoint===5 ? 'W  Accelerate   ·   A / D  Turn   ·   X  Handbrake   ·   R  Reset' : checkpoint===4 ? 'CRASH TEST  ·  Click BOOST  ·  R to retry' : checkpoint===3 ? 'TEST TRACK   ·   Select speed + BOOST   ·   1 Town' : idx === 2 && ds[idx] < 100
-      ? 'GDO  ·  ' + (t < 24 ? 'Train arriving' : t < 32 ? 'At platform' : 'Train departing')
+      ? 'GDO  ·  ' + (t < 56 ? 'Train arriving' : t < 64 ? 'At platform' : 'Train departing')
       : visited.size === 3
         ? '✓ तीनों जगहें देख लीं • Free roam'
         : 'Explore  /  ' + spots.map((p, i) => visited.has(i) ? '' : p[3] + ' ' + Math.round(ds[i]) + ' m').filter(Boolean).join('   ·   ');
   }
+  journey.tick();translateHud();reflectLake(prefs.quality);
   renderer.render(scene, cam);
   cockpit.draw();
   requestAnimationFrame(frame);

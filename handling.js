@@ -38,7 +38,7 @@ function createHandling(){
     for(let i=0;i<steps;i++){
       const speed=Math.abs(velocity);
       steering=approach(steering,turn,turn?7.8:11,h);
-      const lock=.535/(1+.0042*speed*speed);
+      const lock=.61/(1+.0042*speed*speed);
       const demand=velocity*Math.tan(steering*lock)/2.7;
       const grip=hand?5.6:brake?6.8:10.7;
       const limitRate=grip/Math.max(2,speed);
@@ -92,7 +92,7 @@ function createHandling(){
       for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
       const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain();
       src.buffer=noise;src.loop=true;filter.type='bandpass';filter.Q.value=5;
-      gain.gain.value=0;src.connect(filter).connect(gain).connect(ac.destination);src.start();
+      gain.gain.value=0;src.connect(filter).connect(gain).connect(master);src.start();
       squeal={gain:gain.gain,freq:filter.frequency};
     }
     if(squeal){

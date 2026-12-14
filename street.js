@@ -41,7 +41,9 @@ function createStreet(){
     return [u+a*(d-lengths[i-1])+b*lane,v+b*(d-lengths[i-1])-a*lane,atan2(a,-b)];
   }
   const traffic=Array.from({length:14},(_,i)=>({obj:car([0xf2ece1,0x33849b,0x434858,0xc53c32,0xf4ba32][i%5]),d:(lengths[10]+(i%7)*total/7+(i<7?46:23))%total,dir:i<7?1:-1}));
+  for(let i=0;i<6;i++)traffic.push({local:true,obj:streetVehicle(model,i%3),d:(lengths[10]+i*153+14)%total,dir:i%2?-1:1,pace:[5,3.4,6][i%3]});
   // A stationary car on the optional proving ground, never on the town map.
+  for(let i=0;i<4;i++)traffic.push({rail:true,obj:car(i%2?0xe9bf5a:0xf4f1e9),d:32+40*(i%2),dir:i<2?-1:1});
   const target={obj:car(0x168299),test:true};
   target.obj.visible=false;
   traffic.push(target);
@@ -171,7 +173,7 @@ function createStreet(){
     if(!ac||muted)return;
     for(const f of [345,435]){
       const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.value=f;
-      o.connect(g).connect(ac.destination);g.gain.value=.032;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.48);o.start();o.stop(ac.currentTime+.5)
+      o.connect(g).connect(master);g.gain.value=.032;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.48);o.start();o.stop(ac.currentTime+.5)
     }
   }
   function nearActor(X,Z){
@@ -186,6 +188,7 @@ function createStreet(){
     const steps=max(1,Math.ceil(abs(velocity)*dt/.38));
     for(let i=0;i<steps;i++){
       const X=x+sin(path)*velocity*dt/steps,Z=z-cos(path)*velocity*dt/steps;
+      if(crossing.stop(X,Z)||noMotor(X,Z)){velocity=0;impact.cancel();break}
       let hit=false, pedestrian=false, relative=abs(velocity), struck=null;
       for(const k of [-1.42,0,1.42]){
         const u=X+k*sin(angle),v=Z-k*cos(angle);
@@ -199,7 +202,7 @@ function createStreet(){
             return hypot(max(0,abs(lateral)-.95),max(0,abs(along)-2.06))<.86;
           });
           if(other){
-            const speed=other.stopped||other.test?0:7.8;
+            const speed=other.stopped||other.test?0:other.pace||7.8;
             relative=hypot(velocity-speed*cos(angle+other.obj.rotation.y),speed*sin(angle+other.obj.rotation.y));
             struck=other;hit=true;break;
           }
@@ -212,7 +215,7 @@ function createStreet(){
         collision=true;
         if(!pedestrian){
           let side=steer*.7;
-          if(struck && relative>=1.8){
+          if(struck?.local){struck.wait=8;struck.dir*=-1}else if(struck && relative>=1.8){
             const o=struck.obj,r=o.rotation.y;
             const dx=o.position.x-x,dz=o.position.z-z;
             side=max(-1,min(1,dx*cos(angle)+dz*sin(angle)));
@@ -249,9 +252,19 @@ function createStreet(){
         continue;
       }
       if(agent.test)continue;
+      if(agent.rail){
+        const r=.16,head=agent.d+dir*dt*6;
+        const queue=traffic.some(b=>b.rail&&b.dir===dir&&dir*(b.d-agent.d)>0&&abs(b.d-agent.d)<7);
+        const u=crossing.X+sin(r)*head+dir*2*cos(r),v=crossing.Z+cos(r)*head-dir*2*sin(r);
+        if(!queue&&!(crossing.closed&&abs(head)<22&&abs(agent.d)>=22)&&hypot(x-u,z-v)>4)agent.d=head;
+        if(abs(agent.d)>105)agent.d=-dir*100;
+        obj.position.set(crossing.X+sin(r)*agent.d+dir*2*cos(r),0,crossing.Z+cos(r)*agent.d-dir*2*sin(r));
+        obj.rotation.y=r+(dir===1?PI:0);obj.visible=hypot(x-u,z-v)<150;
+        continue;
+      }
       let [u,v,r]=sample(agent.d,dir*2.12);
       // Separate return carriageway east of the bazaar roundabout.
-      if(dir<0 && u>235){
+      if(dir<0 && u>235&&v<149){
         const back=[[235,143],[268,136],[294,130],[318,124],[345,120],[367,122],[380,127],[443,151],[539,188],[578,205]];
         const i=back.findIndex(([X])=>X>=u);
         if(i>0){
@@ -259,12 +272,25 @@ function createStreet(){
           v=b+(d-b)*(u-a)/(c-a);r=atan2(c-a,b-d);
         }
       }
+      if(dir<0&&u>215&&u<=235)v=149+6*sin(PI*(u-215)/20);
       const range=hypot(x-u,z-v);
       const ahead=dir*((x-u)*sin(r)-(z-v)*cos(r));
       const lateral=abs((x-u)*cos(r)+(z-v)*sin(r));
-      if(!(ahead>0&&ahead<8&&lateral<2.25))agent.d+=dir*dt*7.8;
+      const forward=(o,len,width)=>{
+        const dx=o.position.x-u,dz=o.position.z-v,along=dir*(dx*sin(r)-dz*cos(r));
+        return along>0&&along<len&&abs(dx*cos(r)+dz*sin(r))<width;
+      };
+      const yielding=people.some(p=>p.root.visible&&forward(p.root,7,1.65));
+      const queue=traffic.filter(b=>b!==agent&&!b.test&&b.dir===dir&&forward(b.obj,15,1.8));
+      const halt=noMotor(u,v)||yielding||(ahead>0&&ahead<8&&lateral<2.25)||queue.some(b=>forward(b.obj,6,1.8))||crossing.stop(u,v);
+      agent.wait=halt?(agent.wait||0)+dt:0;
+      if(agent.wait>=10||queue.filter(b=>b.wait>0).length>=2){
+        agent.dir=-dir;agent.wait=0;
+        // Rejoin the opposite lane beyond the queue, outside the player's immediate space.
+        agent.d=max(1,min(total-1,agent.d-dir*10));
+      }else if(!halt)agent.d+=dir*dt*(agent.pace||7.8);
       if(agent.d>=total||agent.d<=0){agent.dir*=-1;agent.d=max(.1,min(total-.1,agent.d))}
-      obj.position.set(u,0,v);obj.rotation.y=-r+(dir<0?PI:0);obj.visible=range<180;
+      obj.position.set(u,relief(u,v),v);obj.rotation.y=-r+(dir<0?PI:0);obj.visible=range<180;
     }
     for(const person of people){
       const {root,limbs,u,v,r,span,speed}=person;
@@ -272,7 +298,7 @@ function createStreet(){
       const t=person.t+dt*speed,X=u+sin(r)*sin(t)*span,Z=v-cos(r)*sin(t)*span;
       if(solidAt(X,1,Z,.27)){person.t=PI-person.t;root.visible=false;continue}
       if(root.position.lengthSq()>0&&hypot(x-X,z-Z)<(driving?2.5:.65)&&hypot(x-X,z-Z)<hypot(x-root.position.x,z-root.position.z))continue;
-      person.t=t;root.position.set(X,(v< -2600?.28:0)+abs(sin(t*22))*.033,Z);
+      if(crossing.stop(X,Z))continue;person.t=t;root.position.set(X,relief(X,Z)+(v< -2600?.28:0)+abs(sin(t*22))*.033,Z);
       root.rotation.y=-r+(cos(t)<0?PI:0);
       gait(limbs,t*22,abs(cos(t)));
     }
@@ -291,11 +317,9 @@ function createStreet(){
   }
   function overlay(ctx,m){
     if(step>=0){
-      ctx.beginPath();ctx.moveTo(x,z);for(const [a,b] of goals.slice(step))ctx.lineTo(a,b);
-      ctx.strokeStyle='#ffe043';ctx.lineWidth=3/m;ctx.stroke();
       ctx.beginPath();ctx.arc(...goals[step],6/m,0,PI*2);ctx.fillStyle='#fff253';ctx.fill();
     }
     if(!driving){ctx.fillStyle='#fb7829';ctx.fillRect(player.position.x-3/m,player.position.z-3/m,6/m,6/m)}
   }
-  return {reset,mount,start,horn,drive,update,overlay,say,player,walker,gait,impact,traffic,handling};
+  return {get cash(){return money},set cash(v){money=v;done=v>0},get inJob(){return step>=0},get goal(){return goals[step]},reset,mount,start,horn,drive,update,overlay,say,player,walker,gait,impact,traffic,handling};
 }

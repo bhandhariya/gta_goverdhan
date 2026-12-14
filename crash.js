@@ -48,7 +48,7 @@ function crashParts(car){
         const t=i/ac.sampleRate;
         a[i]=.12*Math.exp(-6*t)*(sin(9320*t)+sin(16790*t)+Math.random()-.5)*abs(sin(t*59));
       }
-      const src=ac.createBufferSource();src.buffer=data;src.connect(ac.destination);src.start();
+      const src=ac.createBufferSource();src.buffer=data;const vol=ac.createGain();vol.gain.value=max(0,1-hypot(car.position.x-x,car.position.z-z)/100);src.connect(vol).connect(master);src.start();
     }
   }
   function strike(speed,side,front,rail,health){
