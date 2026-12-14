@@ -306,31 +306,40 @@ function flush() {
   batches.clear();
 }
 
+const labelCache = new Map();
+const lampGlowMat = new T.MeshStandardMaterial({ color: 0xfff0c8, emissive: 0xffaa38, emissiveIntensity: 0, roughness: 0.3 });
+
 function label(txt, x, y, z, w, r, bg = '#8f2e14', border = '#ffe29a', sub = '') {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = sub ? 128 : 100;
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.strokeStyle = border;
-  ctx.lineWidth = 6;
-  ctx.strokeRect(5, 5, canvas.width - 10, canvas.height - 10);
-  ctx.fillStyle = bg === '#fec542' ? '#171514' : '#fff8e2';
-  ctx.font = 'bold 52px "Nirmala UI", "Segoe UI", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(txt, 256, sub ? 62 : 69, 476);
-  if (sub) {
-    ctx.fillStyle = bg === '#fec542' ? '#171514' : '#ffd98a';
-    ctx.font = 'bold 26px "Segoe UI", sans-serif';
-    ctx.fillText(sub, 256, 104, 470);
+  const key = `${txt}|${bg}|${border}|${sub}`;
+  let entry = labelCache.get(key);
+  if (!entry) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = sub ? 128 : 100;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 6;
+    ctx.strokeRect(5, 5, canvas.width - 10, canvas.height - 10);
+    ctx.fillStyle = bg === '#fec542' ? '#171514' : '#fff8e2';
+    ctx.font = 'bold 52px "Nirmala UI", "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(txt, 256, sub ? 62 : 69, 476);
+    if (sub) {
+      ctx.fillStyle = bg === '#fec542' ? '#171514' : '#ffd98a';
+      ctx.font = 'bold 26px "Segoe UI", sans-serif';
+      ctx.fillText(sub, 256, 104, 470);
+    }
+    const tex = new T.CanvasTexture(canvas);
+    tex.colorSpace = T.SRGBColorSpace;
+    entry = {
+      mat: new T.MeshStandardMaterial({ map: tex, roughness: 0.6, side: T.DoubleSide }),
+      aspect: canvas.height / 512
+    };
+    labelCache.set(key, entry);
   }
-  const tex = new T.CanvasTexture(canvas);
-  tex.colorSpace = T.SRGBColorSpace;
-  const o = new T.Mesh(
-    new T.PlaneGeometry(w, w * (canvas.height / 512)),
-    new T.MeshStandardMaterial({ map: tex, roughness: 0.6, side: T.DoubleSide })
-  );
+  const o = new T.Mesh(new T.PlaneGeometry(w, w * entry.aspect), entry.mat);
   o.position.set(x, y, z);
   o.rotation.y = r;
   scene.add(o);
@@ -666,20 +675,29 @@ let poleCount = 0;
 for (const [x, z, a, b, l, w] of roads) {
   if (w < 4 || abs(x) > 650 || z > 500 || z < -3090) continue;
 
-  // Overhead electric poles along MDR143W near Daan Ghati
-  if (w >= 8 && hypot(x, z) < 220) {
-    for (let i = 8; i < l; i += 26) {
+  // Overhead electric poles, streetlamps & dual wire spans along MDR143W near Daan Ghati
+  if (w >= 8 && hypot(x, z) < 240) {
+    for (let i = 8; i < l; i += 24) {
       const side = (poleCount++ % 2) ? 1 : -1;
-      const px = x + a * i + b * side * (w / 2 + 0.7);
-      const pz = z + b * i - a * side * (w / 2 + 0.7);
+      const px = x + a * i + b * side * (w / 2 + 0.75);
+      const pz = z + b * i - a * side * (w / 2 + 0.75);
       if (hypot(px + 14, pz - 32) < 16) continue;
+      const poleAng = atan2(a, b);
       part(px, 3.4, pz, 0.22, 6.8, 0.22, 0x5c6064, 0, cyl, null, 'metal');
-      part(px, 6.4, pz, 1.5, 0.1, 0.1, 0x45494d, atan2(a, b), cube, null, 'metal');
-      // Sagging wire span along road
-      if (i + 26 < l) {
-        const nx = x + a * (i + 26) + b * side * (w / 2 + 0.7);
-        const nz = z + b * (i + 26) - a * side * (w / 2 + 0.7);
-        part((px + nx) / 2, 6.1, (pz + nz) / 2, 0.04, 0.04, hypot(nx - px, nz - pz), 0x222222, atan2(nx - px, nz - pz));
+      part(px, 6.4, pz, 1.5, 0.1, 0.1, 0x45494d, poleAng, cube, null, 'metal');
+      // Streetlamp arm & glowing bulb head
+      part(px - b * side * 0.55, 5.8, pz + a * side * 0.55, 0.1, 0.1, 1.2, 0x45494d, atan2(-b * side, a * side), cube, null, 'metal');
+      const bulb = new T.Mesh(new T.BoxGeometry(0.45, 0.16, 0.26), lampGlowMat);
+      bulb.position.set(px - b * side * 1.05, 5.72, pz + a * side * 1.05);
+      bulb.rotation.y = atan2(-b * side, a * side);
+      scene.add(bulb);
+      // Dual sagging wire spans along road
+      if (i + 24 < l) {
+        const nx = x + a * (i + 24) + b * side * (w / 2 + 0.75);
+        const nz = z + b * (i + 24) - a * side * (w / 2 + 0.75);
+        const span = hypot(nx - px, nz - pz), spanRot = atan2(nx - px, nz - pz);
+        part((px + nx) / 2, 6.15, (pz + nz) / 2, 0.04, 0.04, span, 0x222222, spanRot);
+        part((px + nx) / 2, 5.85, (pz + nz) / 2, 0.035, 0.035, span, 0x2a2a2a, spanRot);
       }
     }
   }
@@ -830,18 +848,27 @@ for(const side of [-1,1]){
   part(u,6.57,-252,.38,.67,.38,0xffbd34,0,leaf);
 }
 for(const X of [51,55])part(X,1.8,-246.15,.12,2,.12,0x653f2e);
-// Distant Giriraj ridge relief & trees
-for (let i = 0; i < 160; i++) {
+// Realistic Giriraj Parvat rocky ridge & scrub foliage
+const rockColors = [0x6e5c4c, 0x826f5d, 0x5c4c3f, 0x94806c];
+for (let i = 0; i < 190; i++) {
   const a = rand() * PI * 2;
   if (sin(a) > 0.24) continue;
-  part(95 + cos(a) * 185, 4, -425 + sin(a) * 192, 14, 8 + rand() * 9, 11, colors[i % 6], a, cube, null, 'plaster');
+  const rx = 95 + cos(a) * (178 + rand() * 24), rz = -425 + sin(a) * (185 + rand() * 22);
+  const rh = 7 + rand() * 14, rw = 11 + rand() * 12;
+  part(rx, rh * 0.45, rz, rw, rh, rw * 0.85, rockColors[i % 4], a, leaf, null, 'stone');
+  if (i % 3 === 0) part(rx + (rand() - 0.5) * 6, rh * 0.85, rz + (rand() - 0.5) * 6, 4.5, 4.2, 4.5, [0x4c7438, 0x62863c][i % 2], rand(), leaf, null, 'foliage');
 }
 for (let i = 0; i < 170; i++) {
   const d = rand() * 500;
   tree(-100 - d + rand() * 100, 90 + d * 1.1 + rand() * 55);
 }
 
-// GDO Railway Station
+// Daan Ghati bazaar street props (flower/prasad thela cart & queue railing off-road)
+part(-25.5, 0.45, 29.2, 1.9, 0.16, 1.1, 0x8a5832, 0.36);
+for (const wx of [-0.7, 0.7]) part(-25.5 + wx * cos(0.36), 0.25, 29.2 - wx * sin(0.36), 0.48, 0.1, 0.48, 0x22252a, 0.36, cyl, null, 'metal');
+for (let u = -0.6; u <= 0.6; u += 0.4) part(-25.5 + u * cos(0.36), 0.68, 29.2 - u * sin(0.36), 0.34, 0.28, 0.34, u < 0 ? 0xff941a : 0xffd028, 0, leaf, null, 'foliage');
+
+// GDO Railway Station + platform benches + signal post
 blocks.push([[-76, -2816], [-58, -2816], [-58, -2776], [-76, -2776]]);
 part(-67, 3, -2796, 18, 6, 40, 0xe2bb79, 0, cube, null, 'plaster');
 part(-67, 6, -2796, 21, 0.5, 42, 0xa74931, 0, cube, null, 'stone');
@@ -850,7 +877,12 @@ for (let i = -5; i <= 5; i++) {
   const x = -98 + i * 8, z = -2796 - i * 13.68;
   part(x, 2, z, 0.23, 4, 0.23, 0x545150, 0, cyl, null, 'metal');
   part(x, 4, z, 6, 0.25, 16, 0x3a7794, -0.529);
+  if (i % 2 === 0) part(x + 1.2, 0.65, z - 0.7, 1.8, 0.45, 0.6, 0x8f5630, -0.529); // platform bench
 }
+// Railway signal mast at station end
+part(-56, 3.2, -2922, 0.26, 6.4, 0.26, 0x70757a, 0, cyl, null, 'metal');
+part(-56, 5.6, -2922, 0.55, 1.25, 0.4, 0x1b1e22, -0.53, cube, null, 'metal');
+part(-56, 5.85, -2922.15, 0.24, 0.24, 0.12, 0x24d65a, -0.53, leaf);
 
 label('गोवर्धन', -95, 2.15, -2797, 5.8, -.53, '#fec542', '#241903', 'GOVERDHAN  •  GDO');
 for (let side of [-1,1]) part(-95+side*2.3,1.55,-2797+side*1.35,.14,3.1,.14,0x33363d);
@@ -931,7 +963,7 @@ body(0, 0.96, -0.77, 0.54, 0.57, 0.29, 0xe54b29, cube, bike);
 body(0, 1, -0.94, 0.32, 0.23, 0.06, 0xffdd90, cube, bike);
 
 
-let x, z, yaw, ride = false, velocity = 0, keys = {}, big = false, drag = false, clock = 0, muted = false, ac, motor, railSound, visited = new Set(), checkpoint = 0;
+let x, z, yaw, ride = false, velocity = 0, keys = {}, big = false, drag = false, clock = 0, muted = false, ac, motor, motorHarm, railSound, visited = new Set(), checkpoint = 0;
 
 // Spawn 0: On MDR143W facing Shri Daan Ghati Mandir Torana Gate
 const spots = [
@@ -969,26 +1001,31 @@ jump(0);
 function audio() {
   if (ac) return;
   ac = new AudioContext();master=ac.createGain();master.gain.value=muted?0:prefs.volume;master.connect(ac.destination);
-  function tone(f) {
+  function tone(f, type = 'triangle') {
     const o = ac.createOscillator(), g = ac.createGain();
-    o.type = 'triangle';
+    o.type = type;
     o.frequency.value = f;
     g.gain.value = 0;
     o.connect(g).connect(master);
     o.start();
     return [o, g.gain];
   }
-  motor = tone(55);
-  railSound = tone(85);
+  motor = tone(55, 'triangle');
+  motorHarm = tone(110, 'sawtooth');
+  railSound = tone(85, 'triangle');
 }
+
+$('paint').onclick = () => { if (driving) city.cyclePaint(); $('paint').blur(); };
 
 onkeydown = e => {
   audio();
   const code=mapped(e.code);keys[code] = true;
   if (e.repeat) return;
+  if (e.code === 'F3') { e.preventDefault(); prefs.perf = !prefs.perf; $('perfMode').checked = prefs.perf; applyPrefs(); saveGame(); return; }
   if (code === 'Space') { e.preventDefault(); city.impact.cancel(); }
   if (code === 'KeyC') cockpit.toggle();
   if (code === 'KeyK') cockpit.repair();
+  if (code === 'KeyU' && driving) city.cyclePaint();
   if (code === 'KeyP') {prefs.hidden=!prefs.hidden;$('hidden').checked=prefs.hidden;applyPrefs();}
   if (code === 'KeyF' && checkpoint<3) city.mount();
   if (code === 'KeyX' && driving) city.impact.cancel();
@@ -1051,10 +1088,16 @@ function radar() {
 }
 
 let prev = performance.now(), last = -1;
+const frameTimes = [];
 initSettings();
 function frame(now) {
-  const dt = min(0.053, (now - prev) / 1000);
+  const rawDt = now - prev;
+  const dt = min(0.053, rawDt / 1000);
   prev = now;
+  if (prefs.perf) {
+    frameTimes.push(rawDt);
+    if (frameTimes.length > 120) frameTimes.shift();
+  }
   if($('panel').open){requestAnimationFrame(frame);return}
   if(now-lastSave>8000){saveGame();lastSave=now}
   clock += dt;
@@ -1116,6 +1159,8 @@ function frame(now) {
     master.gain.setTargetAtTime(muted?0:prefs.volume,ac.currentTime,.02);
     motor[0].frequency.value = (driving?40:52) + abs(velocity) * (driving?2.6:4);
     motor[1].setTargetAtTime(((driving && city.impact.health) || ride) && !muted ? 0.042 : 0, ac.currentTime, 0.05);
+    motorHarm[0].frequency.value = motor[0].frequency.value * 2;
+    motorHarm[1].setTargetAtTime(((driving && city.impact.health) || ride) && !muted ? 0.011 : 0, ac.currentTime, 0.05);
     let near = Infinity;
     for (let i = 0; i < 6; i++) near = min(near, hypot(x - train.position.x + sin(railAngle) * 20 * i, z - train.position.z - cos(railAngle) * 20 * i));
     railSound[1].setTargetAtTime(muted || dist === 0 ? 0 : max(0, 1 - near / 100) * 0.06, ac.currentTime, 0.04);
@@ -1153,6 +1198,12 @@ function frame(now) {
 
   if (clock - last > 0.125 || last>clock) {
     last = clock;
+    if (prefs.perf && frameTimes.length) {
+      const sorted = [...frameTimes].sort((a, b) => a - b);
+      const p95 = sorted[min(sorted.length - 1, floor(sorted.length * 0.95))];
+      const avg = frameTimes.reduce((s, v) => s + v, 0) / frameTimes.length;
+      $('perf').textContent = `${Math.round(1000 / Math.max(1, avg))} FPS · p95 ${p95.toFixed(1)} ms · ${renderer.info.render.calls} draws`;
+    }
     radar();
     const ds = spots.map(([a, b]) => hypot(x - a, z - b));
     const idx = ds.indexOf(min(...ds));

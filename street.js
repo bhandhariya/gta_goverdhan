@@ -30,6 +30,13 @@ function createStreet(){
   plate.position.set(0,.02,.146);player.userData.bumpers[1].add(plate);
   const brake=new T.Mesh(new T.BoxGeometry(1.25,.064,.06),new T.MeshBasicMaterial({color:0xff3424}));
   brake.position.set(0,.853,2.17);player.userData.shell.add(brake);
+  const headMat=new T.MeshBasicMaterial({color:0xfff6d4});
+  const headL=new T.Mesh(new T.BoxGeometry(.3,.12,.06),headMat),headR=headL.clone();
+  headL.position.set(-.64,.74,-2.16);headR.position.set(.64,.74,-2.16);
+  const beam=new T.SpotLight(0xfff1cc,0,55,Math.PI/4.5,.45,1.2);
+  beam.position.set(0,.85,-2.1);const beamTarget=new T.Object3D();beamTarget.position.set(0,.1,-22);
+  player.userData.shell.add(headL,headR,beam,beamTarget);beam.target=beamTarget;
+  const paints=[0xf05a1e,0xf4f6f8,0xf5b82e,0x1c6b8c,0x9c2828];let paintIdx=0;
   // Left-hand traffic uses the mapped main street, then turns around outside town centre.
   const route=[[-443,10],[-374,16],[-323,31],[-284,42],[-252,40],[-193,29],[-136,25],[-79,24],[-57,25],[-42,27],[-22,33],[-1,43],[18,52],[24,54],[103,95],[159,123],[207,146],[215,149],[223,137],[252,132],[317,117],[357,113],[393,125],[462,151],[545,185]];
   const lengths=[0];
@@ -175,6 +182,15 @@ function createStreet(){
       const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.value=f;
       o.connect(g).connect(master);g.gain.value=.032;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.48);o.start();o.stop(ac.currentTime+.5)
     }
+    for(const p of people){
+      if(p.root.visible&&hypot(x-p.root.position.x,z-p.root.position.z)<10)p.t+=.35;
+    }
+  }
+  function cyclePaint(){
+    paintIdx=(paintIdx+1)%paints.length;
+    const col=paints[paintIdx];
+    player.userData.shell.children[0].material.color.setHex(col);
+    say(L('Paint updated','रंग बदला गया'));
   }
   function nearActor(X,Z){
     return people.some(({root:o})=>o.visible&&hypot(X-o.position.x,Z-o.position.z)<1.21)||
@@ -239,6 +255,8 @@ function createStreet(){
   }
   function update(dt){
     time+=dt;
+    beam.intensity=(prefs.evening&&driving&&impact.health>0)?3.2:0;
+    headMat.color.setHex(prefs.evening?0xfff6d4:0xc8cfd4);
     for(const agent of traffic){
       const {obj,dir}=agent;
       if(agent.stopped){
@@ -321,5 +339,5 @@ function createStreet(){
     }
     if(!driving){ctx.fillStyle='#fb7829';ctx.fillRect(player.position.x-3/m,player.position.z-3/m,6/m,6/m)}
   }
-  return {get cash(){return money},set cash(v){money=v;done=v>0},get inJob(){return step>=0},get goal(){return goals[step]},reset,mount,start,horn,drive,update,overlay,say,player,walker,gait,impact,traffic,handling};
+  return {get cash(){return money},set cash(v){money=v;done=v>0},get inJob(){return step>=0},get goal(){return goals[step]},reset,mount,start,horn,cyclePaint,drive,update,overlay,say,player,walker,gait,impact,traffic,handling};
 }

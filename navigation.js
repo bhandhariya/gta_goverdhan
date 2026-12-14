@@ -50,11 +50,16 @@ function makeJourney(){
   [60,-239,'Manasi Ganga Ghat','मानसी गंगा घाट'],
   [-100,-2782,'Goverdhan Station · GDO','गोवर्धन स्टेशन · GDO'],
   [134,-152,'Harideva Mandir','हरिदेव मंदिर'],
-  [crossing.X,crossing.Z,'MDR143W crossing','MDR143W फाटक']
+  [crossing.X,crossing.Z,'MDR143W crossing','MDR143W फाटक'],
+  [100,-19,'Govardhan Water Tower','गोवर्धन जल मीनार'],
+  [-169,-216,'Govardhan Town Center','गोवर्धन नगर केंद्र'],
+  [215,149,'Bazaar Chowk East','बाज़ार चौक पूर्व'],
+  [545,185,'Mathura Road Exit','मथुरा मार्ग निकास'],
+  [-443,10,'Deeg Road Exit','डीग मार्ग निकास']
  ];
  const route=makeRoutes();
  let destination=-1,path=[],anchor=[],lastMode,updated=-10,activity=-1,stage=0,progress=0;
- const trips=[[[48,-241],[70,-241]], [[-100,-2782],[-94,-2799]],places.slice(0,4)];
+ const trips=[[[48,-241],[70,-241]], [[-100,-2782],[-94,-2799]],places.slice(0,4),[[-19,41],[60,-239],[134,-152]]];
  const L=(a,b)=>prefs.hi?b:a;
  function list(){
   const term=$('find').value.trim().toLowerCase().replace('goverdhan','govardhan');
@@ -75,7 +80,7 @@ function makeJourney(){
   $('guide').hidden=!goal;
   if(!goal)return;
   const dist=hypot(x-goal[0],z-goal[1]),mode=driving||ride;
-  const activityName=[L('Ghat walk','घाट भ्रमण'),L('Platform walk','प्लेटफ़ॉर्म भ्रमण'),L('Town tour','नगर यात्रा')][activity];
+  const activityName=[L('Ghat walk','घाट भ्रमण'),L('Platform walk','प्लेटफ़ॉर्म भ्रमण'),L('Town tour','नगर यात्रा'),L('Mandir circuit','मंदिर यात्रा')][activity];
   if(activity>=0&&dist<5&&(activity===2||!mode)){
    if(++stage>=trips[activity].length){city.say(activityName+L(' complete',' पूरा'));cancel();return}
    return;
@@ -86,8 +91,19 @@ function makeJourney(){
   }
   const last=path.at(-1);
   let text=activity>=0?activityName+' '+(stage+1)+'/'+trips[activity].length:destination>=0?goal[prefs.hi?3:2]:L('Delivery','डिलीवरी');
-  const angle=atan2(goal[0]-x,z-goal[1])-yaw;
-  $('guide').textContent=text+' · '+Math.round(dist)+' m '+(abs(sin(angle))<.3?cos(angle)>0?'↑':'↓':sin(angle)>0?'→':'←')+
+  let nextPt=goal,turnHint='';
+  if(path.length>=3){
+    const idx=path.findIndex(p=>hypot(p[0]-x,p[1]-z)>12);
+    if(idx>0&&idx<path.length-1){
+      nextPt=path[idx];
+      const a1=atan2(path[idx][0]-x,z-path[idx][1]);
+      const a2=atan2(path[idx+1][0]-path[idx][0],path[idx][1]-path[idx+1][1]);
+      const da=((a2-a1+3*PI)%(2*PI))-PI;
+      if(abs(da)>0.45)turnHint=' · '+(da>0?L('↱ Turn right in ','↱ दाएँ मुड़ें '):L('↰ Turn left in ','↰ बाएँ मुड़ें '))+Math.round(hypot(nextPt[0]-x,nextPt[1]-z))+' m';
+    }
+  }
+  const angle=atan2(nextPt[0]-x,z-nextPt[1])-yaw;
+  $('guide').textContent=text+' · '+Math.round(dist)+' m '+(abs(sin(angle))<.3?cos(angle)>0?'↑':'↓':sin(angle)>0?'→':'←')+turnHint+
    (!last?L(' · No connected route',' · रास्ता नहीं मिला'):mode&&hypot(last[0]-goal[0],last[1]-goal[1])>15?L(' · Walk last stretch',' · आगे पैदल जाएँ'):'');
  }
  function overlay(ctx,m){

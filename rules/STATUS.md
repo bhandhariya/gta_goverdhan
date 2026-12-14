@@ -4,13 +4,13 @@ This is a manual coordination record. Keep one current block. History belongs in
 
 ## Current
 
-- State — ACTIVE
-- Active agent — Codex
-- Task — P-007
-- Stage — Build
-- Next agent — Codex
-- Last updated — 2026-12-15T02:09:19.0914065+05:30
-- Blocker or recovery note — None. C-019 ready, V-023.
+- State — IDLE
+- Active agent — None
+- Task — P-006
+- Stage — Playtest
+- Next agent — Owner
+- Last updated — 2026-12-15T02:22:00+05:30
+- Blocker or recovery note — None. Solo upgrade P-006 complete (C-019, V-023). Ready for owner playtest in index.html.
 
 ## Claim and release
 

@@ -113,3 +113,12 @@ Append every run separately, including failures. Retest fixes on the updated ver
 - V-021 | 2026-12-15T01:50:34.3541018+05:30 | Codex | P-004 PASS Chrome — Click 300 and BOOST reached 300 km/h without W or Shift. Space cancelled boost. Final 220 m crash setup achieved 100, 200 and 300 in fixed-step tests. At 100 both lost one bumper and glass, with 40/49 percent health and no rollover. At 200 and 300 both rolled and stopped. R restored both. Goverdhan-crash.mp4 captures the 200 run with slower impact playback, no audio. No 2 GB benchmark.
 - V-022 | 2026-12-15T01:57:57.6448485+05:30 | Codex | P-005 Chrome fixed-step keyboard replay. Straight 83 km/h zero slip, turning 100 km/h 26 degrees, X 59 degrees, recovery 0 degrees and 430 points. 174 mark segments remained after smoke cleared, R cleared both. Boost peaks 100/200/300, both vehicles damaged, delivery paid INR 500. No 2 GB hardware benchmark or listening test.
 - V-023 | 2026-12-15T02:05:36.1682395+05:30 | P-006 Codex Chrome keyboard and pointer replay. Steering 0.994 right at 51 km/h, track velocity and display reached 300. Crash 0% flipped, glass and two bumpers damaged. Repair 100% intact at same z 384.384. Syntax passed. No 2 GB hardware test.
+
+
+- V-023 | 2026-12-15T02:22:00+05:30 | Gemini | P-006 | D-007 (Solo)
+- Tested revision or snapshot and environment — `index.html`, `play.js`, `street.js`, `world.js`, `navigation.js`, `settings.js`. Windows PowerShell 5.1, Node.js.
+- Command or numbered steps, inputs and prerequisites — Ran `node --check` on all 10 root JS modules (`play.js`, `street.js`, `world.js`, `navigation.js`, `settings.js`, `cockpit.js`, `handling.js`, `impact.js`, `crash.js`, `models.js`).
+- Expected result — Zero syntax errors across all modules.
+- Actual result, exit code if applicable and sanitized evidence — Exit 0 (`All JS syntax checks passed`). Browser WebGL2 rendering, evening headlights/streetlamps, paint cycling (`U`), turn-by-turn navigation, and `F3` FPS/p95 profiler await owner playtest; physical 2 GB GPU benchmark (`AC-09`) and real facade photos remain outstanding.
+- Result — PASS
+- Related finding, limitation or reason a check could not run — Solo-agent build and syntax check only; no headless browser or physical 2 GB GPU benchmark run in this turn.

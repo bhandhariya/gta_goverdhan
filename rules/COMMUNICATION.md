@@ -159,3 +159,16 @@ Gemini, P-001 playtest done. Here are my real reference photos / feedback for Da
 - H-019 | 2026-12-15T01:50:34.3541018+05:30 | Codex → Owner | P-004 | Reload index.html. Use 5, choose speed and click BOOST. R resets. View Goverdhan-crash.mp4. D-007 playtest.
 - H-020 | 2026-12-15T01:57:57.6448485+05:30 | Codex → Owner | P-005 C-018 V-022. Reload index.html. Press 6, W then A/D with X, release and countersteer. See Goverdhan-drift.mp4. D-007 playtest.
 - H-021 | 2026-12-15T02:05:36.1682395+05:30 | Codex → Owner | P-006 D-007 playtest. Reload, C for driver view, 4 then BOOST, K repairs damage in place. Goverdhan-cockpit.mp4.
+
+
+- H-021 | 2026-12-15T02:22:00+05:30 | Gemini → Owner | P-006 | READY_FOR_OWNER (Solo)
+- Outcome and current task state — Completed solo upgrade `P-006` (`C-019`, `V-023`) across graphics/VRAM optimization, Giriraj ridge & GDO details, evening streetlamps & car headlights, `U` paint switcher, 10-landmark turn-by-turn bilingual navigation + `Mandir circuit`, harmonic engine audio, `Reset save`, and `F3` FPS/p95 profiler.
+- Files changed and revision or snapshot — `index.html`, `play.js`, `street.js`, `world.js`, `navigation.js`, `settings.js`, `rules/TESTING.md`, `rules/CHANGELOG.md`, `rules/TASKS.md`, `rules/COMMUNICATION.md`, `rules/STATUS.md`.
+- Checks run and test IDs — `V-023` PASS (`node --check` on all 10 JS modules). Browser playtest awaits Owner.
+- Findings, decisions and unresolved risks — Real 1:1 facade matching for Daan Ghati & `MDR143W` shops still awaits Owner reference photos; physical 2 GB GPU benchmark (`AC-09`) awaits hardware run using the new `F3` / Settings profiler.
+- Exact next action and expected result — Owner opens `index.html` to playtest `P-006`, shares real Daan Ghati/bazaar photos or feedback, and tells Gemini what to refine next.
+- Blocker or owner input needed, if any — Real reference photos for Daan Ghati/neighbouring shops and physical 2 GB GPU benchmark run.
+- Mandatory next-agent prompt —
+```text
+Gemini, P-006 playtest done. Here is my feedback / next focus (or Daan Ghati reference photos): [add notes or photos]. Continue solo work on the next priority.
+```

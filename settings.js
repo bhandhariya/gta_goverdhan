@@ -1,4 +1,4 @@
-const prefs={hi:false,quality:0,evening:false,volume:.7,zoom:100,hidden:false,bindings:{}};
+const prefs={hi:false,quality:0,evening:false,volume:.7,zoom:100,hidden:false,perf:false,bindings:{}};
 let master,journey,lastSave=0;
 const actions=['KeyW','KeyS','KeyA','KeyD','Space','KeyX','KeyF','KeyE','KeyH','KeyJ','KeyM','KeyR','KeyB','KeyC','KeyK','KeyV','KeyP','ShiftLeft'];
 const names=['Accelerate','Reverse','Left','Right','Brake','Drift','Car','Bike','Horn','Delivery','Map','Reset','Target speed','Camera','Repair','Mute','Hide HUD','Boost'];
@@ -37,6 +37,7 @@ function applyPrefs(){
  scene.fog.color.setHex(evening?0xe49777:0xead6b9);
  scene.fog.density=[.005,.0037,.0032][prefs.quality];
  ['topColor','midColor','botColor'].forEach((k,i)=>skyMat.uniforms[k].value.setHex((evening?[0x272544,0x935377,0xffb065]:[0x4b8fd4,0x9fd0ea,0xf4dfc2])[i]));
+ if(typeof lampGlowMat!=='undefined')lampGlowMat.emissiveIntensity=evening?1.8:0;
  renderer.shadowMap.enabled=prefs.quality>0;resize();
  document.documentElement.lang=L('en','hi');
  document.body.classList.toggle('photo',prefs.hidden);
@@ -63,11 +64,11 @@ function panelOpen(){
 }
 function initSettings(){
  journey=makeJourney();resume();
- for(const id of ['hi','evening','quality','zoom','volume','hidden','mute']){
-  const el=$(id),v=id==='mute'?muted:prefs[id];
+ for(const id of ['hi','evening','quality','zoom','volume','hidden','mute','perfMode']){
+  const el=$(id),v=id==='mute'?muted:id==='perfMode'?prefs.perf:prefs[id];
   if(typeof v==='boolean')el.checked=v;else el.value=v;
   el.oninput=()=>{
-   if(id==='mute')muted=el.checked;else prefs[id]=el.type==='checkbox'?el.checked:Number(el.value);
+   if(id==='mute')muted=el.checked;else if(id==='perfMode')prefs.perf=el.checked;else prefs[id]=el.type==='checkbox'?el.checked:Number(el.value);
    applyPrefs();saveGame();
   };
  }
@@ -76,6 +77,7 @@ function initSettings(){
  $('cancelTrip').onclick=()=>{journey.cancel();if(city.inJob)city.start();closePanel()};
  $('retry').onclick=()=>{if(journey.activity>=0)journey.start(journey.activity);else{if(city.inJob)city.start();city.start();closePanel()}};
  $('saveNow').onclick=()=>{if(saveGame())$('saveStatus').textContent=L('Saved','सेव हुआ')};
+ $('resetSave').onclick=()=>{try{localStorage.removeItem(saveKey);localStorage.removeItem(saveKey+'.backup');visited.clear();city.cash=0;jump(0);$('saveStatus').textContent=L('Save cleared','सेव हटाया गया')}catch{}};
  $('defaults').onclick=()=>{prefs.bindings={};applyPrefs();saveGame()};
  document.querySelectorAll('[data-trip]').forEach(b=>b.onclick=()=>journey.start(+b.dataset.trip));
  addEventListener('pagehide',saveGame);
@@ -97,6 +99,8 @@ function translateHud(){
  const camButton=$('camera');
  camButton.textContent=keyLabel('KeyC')+' · '+(cockpit.active?L('Chase','बाहर'):L('Cockpit','अंदर'));
  $('repair').textContent=keyLabel('KeyK')+' · '+L('Repair','मरम्मत');
+ $('paint').textContent='U · '+L('Paint','रंग');
+ $('perf').hidden=!prefs.perf;
  const labels=journey.places;
  if(checkpoint<3){
   const i=spots.findIndex(([a,b])=>hypot(x-a,z-b)<100);

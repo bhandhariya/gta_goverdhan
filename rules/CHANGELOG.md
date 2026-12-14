@@ -64,3 +64,11 @@ Record reversals as new entries. Distinguish workspace changes from releases.
 - C-017 | 2026-12-15T01:50:34.3541018+05:30 | Codex | P-004 | crash.js, models.js, street.js, impact.js, play.js, index.html and README. Breakaway bumpers, glass shards, rollover, traffic damage, test lane and dashboard boost. V-021.
 - C-018 | 2026-12-15T01:57:57.6448485+05:30 | Codex | P-005 handling.js, play.js, street.js, index.html, README and replay. Steering, lateral slip, X handbrake, capped tyre trails and smoke, camera, drift score and practice arena.
 - C-019 | 2026-12-15T02:05:36.1682395+05:30 | Codex P-006 cockpit.js and driving integration, camera and repair buttons, 300 selected on load, demo and controls.
+
+
+- C-019 | 2026-12-15T02:22:00+05:30 | Gemini | P-006 | Solo feature & realism upgrade
+- Category — Added / Changed
+- Summary and reason — Implemented solo upgrades across the prototype: cached `label()` textures for 2 GB VRAM savings, `world.js` Low-quality reflection skip, streetlamps with evening emissive glow, dual overhead wires, rocky Giriraj Parvat ridge with hilltop foliage, Daan Ghati bazaar flower cart, GDO platform benches & signal mast, player car evening headlights + `U` paint switcher, pedestrian horn reaction, 10 bilingual searchable landmarks with turn-by-turn guidance + 4th activity (`Mandir circuit`), harmonic engine audio, `Reset save` button, and `F3` / Settings FPS + `p95` frame-time profiler.
+- Affected files or deliverables — `index.html`, `play.js`, `street.js`, `world.js`, `navigation.js`, `settings.js`, `rules/TESTING.md`, `rules/CHANGELOG.md`, `rules/TASKS.md`, `rules/COMMUNICATION.md`, `rules/STATUS.md`
+- Compatibility, migration or rollback notes if relevant — Preserves all existing P-001..P-005 controls and `govardhan.drive.v1` save compatibility.
+- Related test, review and decision IDs — D-007, V-023, H-021

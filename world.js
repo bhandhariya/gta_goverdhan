@@ -92,7 +92,7 @@ function reflectedLake(){
  };
  let tick=0;
  return quality=>{
-  weight.value=0;if(hypot(x-60,z+400)>300)return;
+  weight.value=0;if(quality===0||hypot(x-60,z+400)>300)return;
   weight.value=.45;if(tick++%[5,3,1][quality])return;
   mirror.copy(cam);cam.getWorldDirection(aim);aim.y*=-1;
   mirror.position.y=.18-cam.position.y;mirror.up.set(0,-1,0);mirror.lookAt(aim.add(mirror.position));mirror.updateMatrixWorld();
